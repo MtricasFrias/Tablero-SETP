@@ -1,7 +1,7 @@
 /* Validación y limpieza de los datos del tablero (el servidor es la autoridad: nada llega al público sin pasar por aquí). */
 'use strict';
 
-const CATEGORIAS = ['vias', 'semaforos', 'paraderos'];
+const CATEGORIAS = ['vias', 'semaforos', 'paraderos', 'complementaria'];
 const TIPOS = ['kpis', 'progreso', 'datos', 'mapa', 'torta', 'cronograma', 'cifras', 'texto', 'tarjetas', 'destacado', 'galeria', 'documentos'];
 const COLORES = ['marino', 'azul', 'ambar', 'verde', 'pino', 'gris'];
 const PLANTILLAS = ['alcance', 'avance', 'destacado', 'especial', 'mapa', 'ambiental', 'recursos', 'torta', 'contrato', 'cronograma', 'social', 'fotos', 'docs', 'texto'];
@@ -107,10 +107,16 @@ function sanitizeDoc(doc) {
     if (!CATEGORIAS.includes(p.categoria)) throw new Err('Un proyecto tiene una categoría no válida.');
     const nombre = s(p.nombre, 120).trim(); if (!nombre) throw new Err('Todos los proyectos deben tener nombre.');
     const o = { id: p.id, visible: p.visible !== false, categoria: p.categoria, nombre, fase: s(p.fase, 120), pestana: s(p.pestana, 40), estado: s(p.estado, 40) || 'Por incluir', proximo: !!p.proximo, portada: cleanPortada(p.portada), bloques: [] };
+    const hito = s(p.hito, 90).trim(); if (hito) o.hito = hito;   /* hito reciente (p. ej. «Elegibilidad obtenida en …»); solo se guarda si hay */
     if (!o.proximo) { if ((p.bloques || []).length > 60) throw new Err('Un proyecto tiene demasiadas secciones (máximo 60).'); o.bloques = (p.bloques || []).map(cleanBlock); }
     return o;
   });
-  const out = { version: 1, actualizado: new Date().toISOString(), proyectos };
+  /* Gestiones del SETP que no son proyectos (página de inicio): grupos con un título y una lista de puntos */
+  const gestiones = (Array.isArray(raw.gestiones) ? raw.gestiones : []).slice(0, 8).map(g => ({
+    titulo: s(g && g.titulo, 120).trim(),
+    items: (Array.isArray(g && g.items) ? g.items : []).slice(0, 30).map(t => s(t, 600).trim()).filter(Boolean)
+  })).filter(g => g.titulo || g.items.length);
+  const out = { version: 1, actualizado: new Date().toISOString(), proyectos, gestiones };
   if (JSON.stringify(out).length > MAX_JSON) throw new Err('El archivo de datos es demasiado grande. Reduce la cantidad de puntos del mapa o de secciones.');
   return out;
 }

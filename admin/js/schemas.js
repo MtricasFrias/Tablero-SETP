@@ -11,7 +11,7 @@
   var TITULO = T('titulo', 'Título de la sección', { req: true, max: 160, ayuda: 'Es el encabezado grande de la sección.', ej: 'Recursos financieros' });
   var SUBT = T('subtitulo', 'Subtítulo (opcional)', { max: 220, ayuda: 'Una línea pequeña debajo del título.', ej: 'Inversión · distribución del presupuesto' });
 
-  var ESTADOS = ['Por incluir', 'En estructuración', 'En obra', 'Terminado', 'En liquidación', 'Finalizado'];
+  var ESTADOS = ['Por incluir', 'En planificación', 'En estructuración', 'En etapa precontractual', 'En proceso de licitación', 'En obra', 'Terminado', 'En liquidación', 'Finalizado'];
 
   var TIPOS = {
     kpis: { nombre: 'Cifras destacadas', icono: '🔢', corto: 'Tarjetas con un número grande', desc: 'Tarjetas con una cifra grande y una explicación corta. Sirven para cantidades, valores y datos clave.',
@@ -114,8 +114,9 @@
   var PROYECTO = [
     T('nombre', 'Nombre del proyecto', { req: true, max: 120, ej: 'Carrera Quinta', ayuda: 'Como quieres que aparezca en el sitio.' }),
     T('fase', 'Fase o etapa', { max: 120, ej: 'Fase II · Cl 10 a Cl 58', ayuda: 'Se ve debajo del nombre en el menú de proyectos.' }),
-    { k: 'categoria', t: 'cat', label: 'Tipo de proyecto', req: true, ayuda: 'Define en qué parte de la calle (paradero, semáforo o vía) aparece.' },
-    { k: 'estado', t: 'estado', label: 'Estado', req: true, ayuda: 'Una o dos palabras: En obra, Terminado, En liquidación… Puedes escribir otro.' },
+    { k: 'categoria', t: 'cat', label: 'Tipo de proyecto', req: true, ayuda: 'Define en qué parte de la calle (paradero, semáforo, vía o ciclorruta y andén) aparece.' },
+    { k: 'estado', t: 'estado', label: 'Estado', req: true, ayuda: 'Pocas palabras: En proceso de licitación, En obra, Finalizado… Puedes escribir otro.' },
+    T('hito', 'Hito reciente (opcional)', { max: 90, ej: 'Elegibilidad obtenida en septiembre de 2026', ayuda: 'Una frase corta que se ve junto al estado, en la calle, en la página del proyecto y en el PDF.' }),
     T('pestana', 'Nombre corto para el menú (opcional)', { max: 40, ej: 'Cra 5 · Fase II', ayuda: 'Si lo dejas vacío se usa el nombre y la fase.' })
   ];
   var PORTADA = [
@@ -132,6 +133,13 @@
     var by = {}; (l || []).forEach(function (i) { if (i && i.nombre) by[i.nombre.toLowerCase()] = i; });
     return ['EyD', 'Físico', 'Financiero'].map(function (n) { var i = by[n.toLowerCase()] || {}; return { nombre: n, valor: i.valor === undefined ? null : i.valor, texto: i.texto || '' }; });
   };
-  window.SCHEMAS = { TIPOS: TIPOS, PRESETS: PRESETS, PROYECTO: PROYECTO, PORTADA: PORTADA, ESTADOS: ESTADOS, indicadoresStd: indicadoresStd, ESTANDAR: ESTANDAR, ORDEN: ORDEN, plantillaDe: plantillaDe, posicion: posicion, ordenar: ordenar, faltan: faltan, desdePreset: desdePreset,
-    CATEGORIAS: [{ id: 'vias', nombre: 'Vías', icono: '🛣️', ayuda: 'Rehabilitación de la malla vial' }, { id: 'semaforos', nombre: 'Semáforos', icono: '🚦', ayuda: 'Modernización de la red semafórica' }, { id: 'paraderos', nombre: 'Paraderos', icono: '🚏', ayuda: 'Suministro e instalación de paraderos' }] };
+  /* Gestiones del SETP que no son proyectos: se ven en la página de inicio, en grupos con su lista de puntos */
+  var GESTIONES = [LISTA('gestiones', 'Grupos de gestiones', 'Grupo', [
+    T('titulo', 'Título del grupo', { req: true, max: 120, ej: 'Gestiones institucionales' }),
+    { k: 'items', t: 'textos', label: 'Gestiones (una por casilla)', max: 30, largo: 600, area: true, ej: 'Participación en el workshop «Conectando Ruedas» con el Ministerio de Transporte…' }
+  ], { resumen: function (x) { return (x.titulo || 'Grupo sin título') + ' (' + (x.items || []).filter(Boolean).length + ')'; }, vacia: { titulo: '', items: [''] }, max: 8 })];
+
+  window.SCHEMAS = { TIPOS: TIPOS, PRESETS: PRESETS, PROYECTO: PROYECTO, PORTADA: PORTADA, ESTADOS: ESTADOS, GESTIONES: GESTIONES, indicadoresStd: indicadoresStd, ESTANDAR: ESTANDAR, ORDEN: ORDEN, plantillaDe: plantillaDe, posicion: posicion, ordenar: ordenar, faltan: faltan, desdePreset: desdePreset,
+    CATEGORIAS: [{ id: 'vias', nombre: 'Vías', icono: '🛣️', ayuda: 'Rehabilitación de la malla vial' }, { id: 'semaforos', nombre: 'Semáforos', icono: '🚦', ayuda: 'Modernización de la red semafórica' }, { id: 'paraderos', nombre: 'Paraderos', icono: '🚏', ayuda: 'Suministro e instalación de paraderos' },
+      { id: 'complementaria', nombre: 'Infraestructura complementaria', icono: '🚲', ayuda: 'Cicloinfraestructura y adecuación de andenes' }] };
 })();

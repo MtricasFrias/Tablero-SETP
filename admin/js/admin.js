@@ -4,12 +4,11 @@
   var h = UI.h, toast = UI.toast, app = document.getElementById('app'), clone = Fields.clone, I = Ico.el;
   var S = { user: null, datos: null, rev: 0, hayCambios: false, dirty: false, saving: false, timer: null, estadoGuardado: 'ok', conf: null, main: null, barra: null, pubMeta: null };
   var CAT = {}; SCHEMAS.CATEGORIAS.forEach(function (c) { CAT[c.id] = c; });
-  var CCOL = { vias: 'var(--c-vias)', semaforos: 'var(--c-semaforos)', paraderos: 'var(--c-paraderos)' };
   var fecha = function (ts) { return new Date(ts).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }); };
   var nid = function () { return 'b' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5); };
   var btn = function (icon, text, cls, fn, at) { var b = h('button', Object.assign({ type: 'button', class: 'btn ' + (cls || ''), on: { click: fn } }, at || {})); if (icon) b.appendChild(I(icon)); b.appendChild(document.createTextNode(text)); return b; };
   var lnk = function (icon, text, href, cls, ext) { var a = h('a', { class: 'btn ' + (cls || ''), href: href, target: ext ? '_blank' : null, rel: ext ? 'noopener' : null }); if (icon) a.appendChild(I(icon)); a.appendChild(document.createTextNode(text)); return a; };
-  var catIco = function (id) { var s = h('span', { class: 'cc', style: { background: CCOL[id] } }); s.appendChild(I(id)); return s; };
+  var catIco = function (id) { var s = h('span', { class: 'cc', style: { background: 'var(--c-' + id + ')' } }); s.appendChild(I(id)); return s; };
   var cardH = function (icon, titulo, tag, extra) { return h('div', { class: 'card-h' }, h('span', { class: 'ib' }, I(icon)), h('div', {}, h('h2', { text: titulo }), tag ? h('div', { class: 'tag', text: tag }) : null), h('span', { class: 'sp' }), extra || null); };
   var pagehead = function (titulo, lead, acciones) { setTitle(titulo); return h('div', { class: 'pagehead' }, h('div', {}, h('h1', { text: titulo }), lead ? h('p', { class: 'lead', text: lead }) : null), acciones || null); };
 
@@ -60,11 +59,12 @@
       var q = pm[p.id]; delete pm[p.id];
       if (!q) return out.push({ t: 'nuevo', p: p });
       var c = []; if (p.visible !== q.visible) c.push(p.visible ? 'ahora visible' : 'ahora oculto');
-      if (['nombre', 'fase', 'estado', 'categoria', 'pestana', 'proximo'].some(function (k) { return p[k] !== q[k]; })) c.push('datos del proyecto');
+      if (['nombre', 'fase', 'estado', 'hito', 'categoria', 'pestana', 'proximo'].some(function (k) { return (p[k] || '') !== (q[k] || ''); })) c.push('datos del proyecto');
       if (diff(p.portada, q.portada)) c.push('portada'); if (diff(p.bloques, q.bloques)) c.push('secciones');
       if (c.length) out.push({ t: 'cambio', p: p, c: c });
     });
     Object.keys(pm).forEach(function (id) { out.push({ t: 'quitado', p: pm[id] }); });
+    if (diff(draft.gestiones || [], (pub && pub.gestiones) || [])) out.push({ t: 'cambio', p: { id: '_gestiones', nombre: 'Gestiones (página de inicio)' }, c: ['gestiones'] });
     return out;
   }
 
@@ -76,7 +76,7 @@
 
   function shell() {
     app.innerHTML = ''; S.barra = h('div', { class: 'estado-bar', role: 'region', 'aria-label': 'Estado de los cambios', style: { display: 'flex', alignItems: 'center', gap: '8px' } }); S.main = h('main', { id: 'vista', tabindex: '-1' });
-    var T = [['#/', 'Inicio', 'inicio'], ['#/proyectos', 'Proyectos', 'proyectos'], ['#/nuevo', 'Agregar proyecto', 'mas'], ['#/historial', 'Versiones', 'versiones'], ['#/ayuda', 'Ayuda', 'ayuda']];
+    var T = [['#/', 'Inicio', 'inicio'], ['#/proyectos', 'Proyectos', 'proyectos'], ['#/nuevo', 'Agregar proyecto', 'mas'], ['#/gestiones', 'Gestiones', 'portapapeles'], ['#/historial', 'Versiones', 'versiones'], ['#/ayuda', 'Ayuda', 'ayuda']];
     app.appendChild(h('header', { class: 'topbar' }, h('div', { class: 'topbar-in' }, logoSetp(),
       h('div', { class: 'brand' }, h('div', { class: 'kicker', text: 'Sistema Estratégico de Transporte Público · Ibagué' }), h('b', { text: 'Panel de administración' }), h('span', { class: 'sub', text: 'Tablero de seguimiento de proyectos' })),
       h('div', { class: 'cuenta' }, h('span', { class: 'quien' }, I('usuario'), S.user), btn('llave', 'Cambiar contraseña', 'small', cambiarClave), btn('salir', 'Salir', 'small', salir)), logoAlc())));
@@ -149,7 +149,7 @@
     S.main.className = ''; S.main.innerHTML = ''; window.scrollTo(0, 0);
     Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (a) { var r = a.getAttribute('data-r'), on = r === hash || (r === '#/proyectos' && !!m); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (editorActual) { editorActual.destroy(); editorActual = null; }
-    if (m) vistaEditor(m[1]); else if (hash === '#/proyectos') vistaProyectos(); else if (hash === '#/nuevo') vistaNuevo(); else if (hash === '#/historial') vistaHistorial(); else if (hash === '#/ayuda') vistaAyuda(); else vistaInicio();
+    if (m) vistaEditor(m[1]); else if (hash === '#/proyectos') vistaProyectos(); else if (hash === '#/nuevo') vistaNuevo(); else if (hash === '#/gestiones') vistaGestiones(); else if (hash === '#/historial') vistaHistorial(); else if (hash === '#/ayuda') vistaAyuda(); else vistaInicio();
     var t = S.main.querySelector('h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
   }
   window.addEventListener('hashchange', ruta);
@@ -169,6 +169,7 @@
     var cuenta = function (c) { return ps.filter(function (p) { return p.categoria === c; }).length; };
     var meta = S.pubMeta;
     var dl = h('dl', { class: 'resumen' }, h('dt', { text: 'Visibles en el sitio' }), h('dd', { text: vis.length + ' de ' + ps.length }), h('dt', { text: 'Vías' }), h('dd', { text: String(cuenta('vias')) }), h('dt', { text: 'Semáforos' }), h('dd', { text: String(cuenta('semaforos')) }), h('dt', { text: 'Paraderos' }), h('dd', { text: String(cuenta('paraderos')) }),
+      h('dt', { text: 'Infraestructura complementaria' }), h('dd', { text: String(cuenta('complementaria')) }),
       h('dt', { text: 'Última publicación' }), h('dd', { text: meta && meta.ts ? fecha(meta.ts) + (meta.by ? ' · ' + meta.by : '') : 'Aún no se ha publicado' }));
     S.main.appendChild(h('div', { class: 'grid2' }, h('section', { class: 'card' }, cardH('publicar', 'Lo que sigue', 'Cambios y tareas'), lista), h('section', { class: 'card' }, cardH('proyectos', 'Resumen', 'Estado del tablero'), dl)));
     S.main.appendChild(h('section', { class: 'card' }, cardH('ayuda', 'Cómo se trabaja aquí', 'Siempre en este orden'),
@@ -199,7 +200,7 @@
       var etq = h('span', { class: 'sw-t', text: p.visible ? 'Visible' : 'Oculto' }), pend = cambios[p.id];
       return h('div', { class: 'proy' + (p.visible ? '' : ' oculto') },
         h('div', { class: 'pn' }, h('b', { text: p.nombre }), h('small', { text: p.fase || '' }),
-          h('div', { class: 'chips' }, h('span', { class: 'chip', text: p.estado || 'Sin estado' }), p.proximo ? h('span', { class: 'chip gris', text: 'Próximamente' }) : null, pend ? h('span', { class: 'chip oro', text: pend === 'nuevo' ? 'Nuevo, sin publicar' : 'Cambios sin publicar' }) : null)),
+          h('div', { class: 'chips' }, h('span', { class: 'chip', text: p.estado || 'Sin estado' }), p.hito ? h('span', { class: 'chip', text: p.hito }) : null, p.proximo ? h('span', { class: 'chip gris', text: 'Próximamente' }) : null, pend ? h('span', { class: 'chip oro', text: pend === 'nuevo' ? 'Nuevo, sin publicar' : 'Cambios sin publicar' }) : null)),
         h('div', { class: 'proy-a' }, h('label', { class: 'swl' }, sw, etq), lnk('lapiz', 'Editar', '#/p/' + p.id, 'pri small'), lnk('externo', 'Ver', '../?vista=borrador#/p/' + p.id, 'ghost small', true)));
     }
     async function alternar(p, sw, etq) {
@@ -211,6 +212,12 @@
     }
     pintar();
     if (S.hayCambios) { try { var c = await comparar(); difDocs(c.draft, c.pub).forEach(function (d) { cambios[d.p.id] = d.t; }); if (S.main && S.main.contains(cont)) pintar(); } catch (e) {} }
+  }
+
+  /* ================== gestiones (página de inicio del sitio) ================== */
+  function vistaGestiones() {
+    S.main.appendChild(pagehead('Gestiones', 'Lo que adelanta el SETP fuera de los proyectos de obra. Se ve en la página de inicio del sitio. Se guarda solo como borrador; el público lo ve al publicar.'));
+    S.main.appendChild(h('section', { class: 'card' }, cardH('portapapeles', 'Gestiones del SETP', 'Grupos y sus puntos'), Fields.form(SCHEMAS.GESTIONES, S.datos, marcar, { mapHosts: [] })));
   }
 
   /* ================== asistente: proyecto nuevo ================== */
@@ -227,7 +234,7 @@
         card.appendChild(cardH('proyectos', '¿Qué proyecto es?', 'Nombre, tipo y estado'));
         card.appendChild(Fields.form(SCHEMAS.PROYECTO.filter(function (f) { return f.k !== 'pestana'; }), w.d, function () {}, { mapHosts: [] }));
         card.appendChild(h('div', { class: 'fin' }, h('span'), btn('chevron', 'Siguiente', 'pri', function () {
-          if (!w.d.nombre.trim()) return toast('Escribe el nombre del proyecto.', 'err'); if (!w.d.categoria) return toast('Elige el tipo de proyecto: vía, semáforo o paradero.', 'err');
+          if (!w.d.nombre.trim()) return toast('Escribe el nombre del proyecto.', 'err'); if (!w.d.categoria) return toast('Elige el tipo de proyecto: vía, semáforo, paradero o infraestructura complementaria.', 'err');
           w.paso = 2; pintar(); window.scrollTo(0, 0); })));
       } else if (w.paso === 2) {
         card.appendChild(cardH('portapapeles', '¿Qué información tienes hoy?', 'La lista de compras'));
@@ -247,7 +254,7 @@
           h('dt', { text: 'Secciones' }), h('dd', { text: elegidas.length ? elegidas.map(function (x) { return x.nombre; }).join(' · ') : 'Ninguna por ahora (solo la portada). Podrás agregar secciones después.' })));
         card.appendChild(h('p', { class: 'aviso', style: { marginTop: '16px' }, text: 'El proyecto se crea OCULTO. Llena la información, míralo en la vista previa y, cuando esté listo, actívalo con «Visible» y publica.' }));
         card.appendChild(h('div', { class: 'fin' }, btn('', 'Atrás', 'ghost', function () { w.paso = 2; pintar(); }), btn('check', 'Crear proyecto y empezar a llenarlo', 'pri big', async function () {
-          var id = slugUnico(w.d.nombre), p = { id: id, visible: false, categoria: w.d.categoria, nombre: w.d.nombre.trim(), fase: (w.d.fase || '').trim(), pestana: '', estado: w.d.estado || 'Por incluir', proximo: false,
+          var id = slugUnico(w.d.nombre), p = { id: id, visible: false, categoria: w.d.categoria, nombre: w.d.nombre.trim(), fase: (w.d.fase || '').trim(), pestana: '', estado: w.d.estado || 'Por incluir', hito: (w.d.hito || '').trim(), proximo: false,
             portada: { titulo: w.d.nombre.trim() + (w.d.fase ? ' — ' + w.d.fase.trim() : ''), descripcion: '',
               chips: [{ texto: 'Contrato de Obra N° ___ · ____', tono: 'oscuro' }, { texto: '● ' + (w.d.estado || 'Por incluir'), tono: 'ambar' }],
               datos: ['Longitud intervenida', 'Acta de inicio', 'Fecha de finalización', 'Ejecución financiera'].map(function (x) { return { etiqueta: x, valor: '' }; }),
@@ -398,7 +405,7 @@
           if (!(await UI.confirmar('Se borrarán todos los cambios del borrador que aún no has publicado y se volverá a lo que ve el público ahora.', { titulo: '¿Descartar los cambios sin publicar?', si: 'Sí, descartar', peligro: true }))) return;
           try { var r = await API('admin?a=discard', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('Listo: el borrador volvió a lo publicado.', 'ok'); } catch (e) { falla(e); } }),
         btn('alerta', 'Volver al contenido inicial del tablero', 'danger', async function () {
-          if (!(await UI.confirmar('Se reemplazará el borrador por los 10 proyectos con los que se entregó el tablero. Lo publicado no cambia hasta que publiques. Si vas a perder trabajo, descarga antes un respaldo.', { titulo: '¿Volver al contenido inicial?', si: 'Sí, reemplazar el borrador', peligro: true }))) return;
+          if (!(await UI.confirmar('Se reemplazará el borrador por el contenido incluido en la última actualización del tablero (proyectos y gestiones). Lo publicado no cambia hasta que publiques. Si vas a perder trabajo, descarga antes un respaldo.', { titulo: '¿Volver al contenido inicial?', si: 'Sí, reemplazar el borrador', peligro: true }))) return;
           try { var r = await API('admin?a=seed', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); toast('El borrador volvió al contenido inicial.', 'ok'); } catch (e) { falla(e); } }))));
     try {
       var r = await API('admin?a=history'); cargando.remove();

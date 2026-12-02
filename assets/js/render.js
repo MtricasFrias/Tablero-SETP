@@ -99,10 +99,13 @@
     var side = ind ? '<div class="gauge-card"><div class="g-row">' + ind + '</div>' +
       '<div class="gauge-legend"><span><i style="background:var(--green)"></i> Ejecutado</span><span><i style="background:var(--pending)"></i> Pendiente</span></div></div>' : '';
     var desc = paras(h.descripcion).map(function (t) { return '<p class="desc">' + esc(t) + '</p>'; }).join('');
+    /* hito reciente (p. ej. «Elegibilidad obtenida en septiembre de 2026») y botón de la ficha en PDF */
+    if (p.hito) chips += '<span class="chip t-hito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' + esc(p.hito) + '</span>';
+    var pdf = p.proximo ? '' : '<div class="hero-acts"><button type="button" class="btn-pdf" data-pdf="' + esc(p.id) + '" title="Ficha del proyecto en PDF (tamaño carta) con la información publicada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lbl">Descargar ficha PDF</span></button></div>';
     return '<section class="hero"><div class="wrap hero-grid"' + (side ? '' : ' style="grid-template-columns:1fr"') + '><div class="hero-left">' +
       (chips ? '<div class="eyebrow">' + chips + '</div>' : '') +
       '<h2>' + esc(h.titulo || (p.nombre + (p.fase ? ' — ' + p.fase : ''))) + '</h2>' + desc +
-      (meta ? '<div class="hero-meta">' + meta + '</div>' : '') + eq + '</div>' + side + '</div></section>';
+      (meta ? '<div class="hero-meta">' + meta + '</div>' : '') + eq + pdf + '</div>' + side + '</div></section>';
   }
 
   /* ---------- bloques ---------- */

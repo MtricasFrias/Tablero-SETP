@@ -114,9 +114,33 @@ body.on-home.night .foot-legal a:hover,body.on-home.night .foot-legal button:hov
   .cam,.warp::before,.sign,.page.proyecto,.np-item{transition:none!important; animation:none!important}
   html{scroll-behavior:auto}
 }
-@media print{.tabs,.topbar,.ck,.skip,.foot-legal,.rotate-lock{display:none!important}}
+@media print{.tabs,.topbar,.ck,.skip,.foot-legal,.rotate-lock,.hero-acts{display:none!important}}
 
 /* Aviso de vista previa (borrador) */
 .preview-bar{position:sticky; top:0; z-index:200; background:#FFF3CD; color:#5C4300; text-align:center; font-size:13px; font-weight:700; padding:8px 12px; border-bottom:1px solid #F0D58A}
 .preview-bar a{color:#5C4300}
 .pane-empty{background:#fff; border-radius:14px; padding:14px 18px; font-weight:700; color:var(--navy)}
+
+/* ---------- Hito reciente y ficha en PDF (portada del proyecto) ---------- */
+.hero-left .eyebrow{flex-wrap:wrap; gap:8px 10px}
+.chip.t-hito{background:#E3F6E9; color:#0F7A35}
+.chip.t-hito svg{width:13px; height:13px; flex:none}
+.hero-acts{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px}
+.btn-pdf{display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font:inherit; font-weight:800; font-size:13.5px; padding:9px 17px 9px 13px; border-radius:999px; cursor:pointer; transition:background .2s, color .2s, transform .2s, box-shadow .2s}
+.btn-pdf:hover{background:var(--navy); color:#fff; transform:translateY(-1px); box-shadow:0 8px 18px rgba(10,31,92,.18)}
+.btn-pdf svg{width:18px; height:18px; flex:none}
+.btn-pdf.busy{opacity:.75; cursor:progress}
+
+/* ---------- Gestiones del SETP (página de inicio, debajo de la calle) ---------- */
+.gestiones{padding:34px 0 46px}
+.ges-head{text-align:center; margin-bottom:22px}
+.ges-head .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#8A5A00; font-weight:800}
+.ges-head h2{font-size:clamp(24px,2.6vw,34px); font-weight:800; color:var(--navy); margin-top:4px}
+.ges-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:18px; align-items:start}
+.ges-card{background:#fff; border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:16px; padding:20px 22px; box-shadow:0 10px 26px rgba(10,31,92,.08)}
+.ges-card h3{font-size:18px; font-weight:800; color:var(--navy); margin-bottom:10px}
+.ges-card ul{list-style:none; display:flex; flex-direction:column; gap:10px}
+.ges-card li{position:relative; padding-left:22px; color:#33415C; font-size:14.5px; line-height:1.5}
+.ges-card li::before{content:""; position:absolute; left:3px; top:.55em; width:9px; height:9px; border-radius:50%; background:var(--green)}
+body.night .ges-head .kicker{color:#FFD466}
+body.night .ges-head h2{color:#fff}

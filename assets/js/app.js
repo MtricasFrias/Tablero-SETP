@@ -9,7 +9,8 @@
   var CAT = {
     vias: { nombre: 'Vías', color: '#1D4ED8', icon: '<path d="M8.5 3h7L20 21H4z"/><path d="M12 6.5v3M12 12v3M12 17.5v2"/>' },
     semaforos: { nombre: 'Semáforos', color: '#00913A', icon: '<rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>' },
-    paraderos: { nombre: 'Paraderos', color: '#D98F00', icon: '<path d="M12 21s7-6.7 7-12a7 7 0 1 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>' }
+    paraderos: { nombre: 'Paraderos', color: '#D98F00', icon: '<path d="M12 21s7-6.7 7-12a7 7 0 1 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>' },
+    complementaria: { nombre: 'Infraestructura complementaria', color: '#7C3AED', icon: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5H12L9.5 9M5.5 16.5L9.5 9H15M12 16.5L15 9l3.5 7.5M15 9V6.5M13.5 6.5h3M8 9h3"/>' }
   };
   var svg = function (p) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
   var preview = new URLSearchParams(location.search).get('vista') === 'borrador';
@@ -29,7 +30,7 @@
   S.projects = function (cat) {
     if (!state.data) return [];
     return visibles().filter(function (p) { return p.categoria === cat; }).map(function (p) {
-      return { id: p.id, nombre: p.nombre, fase: p.fase || '', estado: p.estado || '', bloqueado: !!p.proximo };
+      return { id: p.id, nombre: p.nombre, fase: p.fase || '', estado: p.estado || '', hito: p.hito || '', bloqueado: !!p.proximo };
     });
   };
 
@@ -42,7 +43,7 @@
     visibles().forEach(function (p) {
       var et = esc(p.pestana || (p.nombre + (p.fase ? ' · ' + p.fase : '')));
       if (p.proximo) h += '<button class="tab locked" data-cat="' + esc(p.categoria) + '" aria-disabled="true" title="' + esc(p.nombre + ' ' + (p.fase || '')) + ' · por incluir en el tablero"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> ' + et + '</button>';
-      else h += '<button class="tab" data-cat="' + esc(p.categoria) + '" data-id="' + esc(p.id) + '">' + svg((CAT[p.categoria] || CAT.vias).icon) + et + (p.estado ? ' <span class="badge">' + esc(p.estado) + '</span>' : '') + '</button>';
+      else h += '<button class="tab" data-cat="' + esc(p.categoria) + '" data-id="' + esc(p.id) + '"' + (p.hito ? ' title="' + esc(p.hito) + '"' : '') + '>' + svg((CAT[p.categoria] || CAT.vias).icon) + et + (p.estado ? ' <span class="badge">' + esc(p.estado) + '</span>' : '') + '</button>';
     });
     h += '<span class="tabs-sp"></span><div class="cat-switch" role="group" aria-label="Cambiar de tipo de proyecto">';
     Object.keys(CAT).forEach(function (c) { h += '<button type="button" data-go="' + c + '" title="Cambiar a ' + CAT[c].nombre + '" aria-label="Cambiar a ' + CAT[c].nombre + '" style="--spc:' + CAT[c].color + '">' + svg(CAT[c].icon) + '</button>'; });
@@ -98,11 +99,21 @@
   });
   window.addEventListener('popstate', route);
 
+  /* Gestiones del SETP (página de inicio): grupos con sus puntos; la sección se oculta si no hay ninguno */
+  function buildGestiones() {
+    var sec = $('#gestiones'), grid = $('#gesGrid'); if (!sec || !grid) return;
+    var gs = (state.data.gestiones || []).filter(function (g) { return g && (g.titulo || (g.items || []).length); });
+    grid.innerHTML = gs.map(function (g) {
+      return '<article class="ges-card"><h3>' + esc(g.titulo || '') + '</h3><ul>' + (g.items || []).filter(Boolean).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></article>';
+    }).join('');
+    sec.hidden = !gs.length;
+  }
+
   /* ---------- arranque ---------- */
   function start() {
     load().then(function (d) {
       state.data = d; S.data = d;
-      buildTabs();
+      buildTabs(); buildGestiones();
       document.dispatchEvent(new Event('setp:data'));
       if (S.isPreview) { var b = $('#previewBar'); if (b) b.hidden = false; }
       route();

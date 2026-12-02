@@ -92,7 +92,10 @@
     if (t === 'textos') {
       var cont = h('div', { class: 'campo' }); (function draw() {
         cont.innerHTML = ''; var arr = obj[k] = obj[k] || []; cont.appendChild(etiqueta(fd));
-        arr.forEach(function (v, i) { cont.appendChild(h('div', { class: 'fila' }, h('input', { type: 'text', value: v, maxlength: 80, placeholder: ph, 'aria-label': fd.label + ' ' + (i + 1), on: { input: function () { arr[i] = this.value; change(); } } }), h('button', { type: 'button', class: 'icon-btn danger', 'aria-label': 'Quitar', on: { click: function () { arr.splice(i, 1); change(); draw(); } } }, Ico.el('papelera')))); });
+        arr.forEach(function (v, i) {
+          var at = { value: v, maxlength: fd.largo || 80, placeholder: ph, 'aria-label': fd.label + ' ' + (i + 1), on: { input: function () { arr[i] = this.value; change(); } } };
+          if (fd.area) at.rows = 2; else at.type = 'text';
+          cont.appendChild(h('div', { class: 'fila' }, h(fd.area ? 'textarea' : 'input', at), h('button', { type: 'button', class: 'icon-btn danger', 'aria-label': 'Quitar', on: { click: function () { arr.splice(i, 1); change(); draw(); } } }, Ico.el('papelera')))); });
         if (arr.length < (fd.max || 8)) cont.appendChild(h('button', { type: 'button', class: 'btn small', on: { click: function () { arr.push(''); change(); draw(); } } }, Ico.el('mas'), 'Agregar'));
       })(); return cont;
     }

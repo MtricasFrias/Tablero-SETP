@@ -2,7 +2,7 @@
 :root{
   --navy:#0A1F5C; --navy-deep:#001233; --royal:#1D4ED8; --green:#00A830; --green-d:#007A22; --gold:#F0A800; --red:#D62828;
   --ink:#0B1220; --paper:#F4F6FB; --card:#fff; --muted:#566383; --line:#E3E8F2; --line-2:#CBD5E7; --tint:#EEF2FB; --pending:#94A3B8;
-  --c-vias:#1D4ED8; --c-semaforos:#00913A; --c-paraderos:#D98F00;
+  --c-vias:#1D4ED8; --c-semaforos:#00913A; --c-paraderos:#D98F00; --c-complementaria:#7C3AED;
   --shadow:0 10px 30px rgba(10,31,92,.10); --shadow-lg:0 24px 60px rgba(10,31,92,.28);
   --ease:cubic-bezier(.22,1,.36,1);
 }
