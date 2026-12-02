@@ -198,7 +198,7 @@ section.block{padding:34px 0; border-bottom:1px solid var(--line)}
 .st-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
 .st-step{position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fff; font:inherit; color:inherit; cursor:pointer; transition:border-color .25s, background .25s, box-shadow .25s}
 .st-step:hover{border-color:#F3B6D2}
-.st-step:focus-visible{outline:3px solid #F3B6D2; outline-offset:2px}
+.st-step:focus-visible{outline:3px solid #BE185D; outline-offset:2px}
 .st-step.on{border-color:#BE185D; background:#FDF2F8; box-shadow:0 8px 20px rgba(190,24,93,.12)}
 .st-n{flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:15px; color:var(--navy); background:#F4F6FB; border:2px solid var(--line); transition:background .25s, color .25s, border-color .25s}
 .st-step.on .st-n{background:#BE185D; border-color:#BE185D; color:#fff}
@@ -208,7 +208,12 @@ section.block{padding:34px 0; border-bottom:1px solid var(--line)}
 .st-wrap.vis .st-step.on .st-bar{animation:stBar 4.8s linear both}
 .st-wrap.manual .st-bar{display:none}
 @keyframes stBar{to{transform:scaleX(1)}}
-.st-tip{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:14px; background:#F0FDF4; border:1px solid #BBF7D0; align-self:start}
+.st-tips{display:grid; gap:10px; align-self:start}
+.st-tip{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:14px; background:#F0FDF4; border:1px solid #BBF7D0}
+.st-wrap.sin-cel{grid-template-columns:1fr} .sin-cel .st-step{cursor:default}
+.bn-e{display:block; margin-bottom:2px; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#BE185D}
+.bn-q,.st-q{display:block; margin-top:6px; font-size:12.5px; line-height:1.4; color:var(--muted)} .bn-q b,.st-q b{font-size:14px; color:var(--navy)}
+@media print{.bn-grid.pre .bn-item{opacity:1}}
 .st-tip svg{flex:none; width:26px; height:26px}
 .st-tip p{font-size:13.5px; line-height:1.45; color:var(--ink)}
 .st-tip b{color:#15803D}
@@ -225,7 +230,7 @@ section.block{padding:34px 0; border-bottom:1px solid var(--line)}
 .st-tap{transform-box:fill-box; transform-origin:center}
 .st-scr.on .st-tap{animation:stTap 1.6s ease-out 1s infinite both}
 @keyframes stTap{0%{transform:scale(.3); opacity:.55} 70%{transform:scale(1.25); opacity:0} 100%{transform:scale(1.25); opacity:0}}
-@media (max-width:760px){.st-wrap{grid-template-columns:1fr; gap:14px} .st-phone{grid-row:auto; max-width:210px} .st-step{padding:11px 13px; gap:12px}}
+@media (max-width:760px){.st-wrap{grid-template-columns:1fr; gap:14px} .st-phone{grid-row:auto; max-width:210px; scroll-margin-top:72px} .st-step{padding:11px 13px; gap:12px}}
 @media (prefers-reduced-motion:reduce){.bn-item,.st-scr,.st-scr *{animation:none!important; transition:none!important} .st-type{display:none}}
 .np-item{display:flex; flex-direction:column; padding:14px 14px 12px; border:1px solid var(--line); border-radius:14px; background:#fff; transition:transform .25s, box-shadow .25s; animation:npIn .6s both; animation-delay:calc(var(--i) * 70ms)}
 .np-item:hover{transform:translateY(-3px); box-shadow:0 12px 26px rgba(10,31,92,.12)}

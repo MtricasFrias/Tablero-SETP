@@ -22,10 +22,12 @@
       /ciudad|conozca|turista|visitante/.test(t) ? 'mapa' : /gratis|celular|aplicaci/.test(t) ? 'celular' : /confianza|segur|anima/.test(t) ? 'confianza' : 'ok';
     return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + IC[k] + '</svg>';
   }
+  /* dato destacado y su nota, como en las tarjetas de los demás proyectos */
+  var dato = function (c, cl) { return (c.dato || c.dato_nota) ? '<span class="' + cl + '"><b>' + esc(c.dato || '') + '</b> ' + esc(c.dato_nota || '') + '</span>' : ''; };
   function beneficios(it) {
     return '<div class="bn-grid" data-anim>' + it.map(function (c, i) {
-      return '<div class="bn-item" style="--i:' + i + '"><div class="bn-ic">' + icono(c.titulo) + '</div><div class="bn-tx"><h4 class="bn-t">' + esc(c.titulo) + '</h4>' +
-        (c.texto ? '<p class="bn-x">' + esc(c.texto) + '</p>' : '') + '</div></div>';
+      return '<div class="bn-item" style="--i:' + i + '"><div class="bn-ic">' + icono(c.titulo) + '</div><div class="bn-tx">' + (c.etiqueta ? '<span class="bn-e">' + esc(c.etiqueta) + '</span>' : '') +
+        '<h4 class="bn-t">' + esc(c.titulo) + '</h4>' + (c.texto ? '<p class="bn-x">' + esc(c.texto) + '</p>' : '') + dato(c, 'bn-q') + '</div></div>';
     }).join('') + '</div>';
   }
 
@@ -125,20 +127,24 @@
       '<rect x="98" y="22" width="44" height="10" rx="5" fill="#1E2433"/></svg>';
   }
   var FOCO = '<svg viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
-  function pasos(b, it) {
-    var st = it.filter(function (c) { return !c.destacado; }), tips = it.filter(function (c) { return c.destacado; });
+  var esPaso = function (c) { return /^\s*paso(\b|\s*\d)/i.test(c.etiqueta || ''); };   /* «Paso 1», «Paso1», « paso 1»; no «Pasos» */
+  /* conCel: el celular solo va donde sus pantallas corresponden (las rutas en Google Maps); otro paso a paso sale como lista numerada.
+     Las tarjetas resaltadas sin etiqueta «Paso N» salen como consejo; un paso resaltado sigue en su lugar. */
+  function pasos(b, it, conCel) {
+    var st = it.filter(function (c) { return esPaso(c) || !c.destacado; }), tips = it.filter(function (c) { return c.destacado && !esPaso(c); });
     var P = 'st' + String(b.id || 'x').replace(/[^\w-]/g, '') + '-';
-    return '<div class="st-wrap" data-stepper><div class="st-phone">' + celular(P, st.length) + '</div><ol class="st-list">' + st.map(function (c, i) {
-      return '<li><button type="button" class="st-step' + (i ? '' : ' on') + '" aria-current="' + (i ? 'false' : 'step') + '"><span class="st-n">' + (i + 1) + '</span><span class="st-tx"><b>' + esc(c.titulo) + '</b>' +
-        (c.texto ? '<small>' + esc(c.texto) + '</small>' : '') + '</span><i class="st-bar" aria-hidden="true"></i></button></li>';
-    }).join('') + '</ol>' + tips.map(function (c) {
-      return '<div class="st-tip">' + FOCO + '<p><b>' + esc(c.titulo) + '</b> ' + esc(c.texto || '') + '</p></div>';
-    }).join('') + '</div>';
+    var paso = function (c, i) { return '<span class="st-n">' + (i + 1) + '</span><span class="st-tx"><b>' + esc(c.titulo) + '</b>' + (c.texto ? '<small>' + esc(c.texto) + '</small>' : '') + dato(c, 'st-q') + '</span>'; };
+    return '<div class="st-wrap' + (conCel ? '" data-stepper><div class="st-phone">' + celular(P, st.length) + '</div>' : ' sin-cel">') + '<ol class="st-list">' + st.map(function (c, i) {
+      return conCel ? '<li><button type="button" class="st-step' + (i ? '' : ' on') + '" aria-current="' + (i ? 'false' : 'step') + '">' + paso(c, i) + '<i class="st-bar" aria-hidden="true"></i></button></li>'
+        : '<li><div class="st-step">' + paso(c, i) + '</div></li>';
+    }).join('') + '</ol>' + (tips.length ? '<div class="st-tips">' + tips.map(function (c) {
+      return '<div class="st-tip">' + FOCO + '<p><b>' + esc(c.titulo) + '</b> ' + esc(c.texto || '') + dato(c, 'st-q') + '</p></div>';
+    }).join('') + '</div>' : '') + '</div>';
   }
-  function tarjetas(b) {
+  function tarjetas(b, p) {
     var it = (b.items || []).filter(function (c) { return c && c.titulo; });
     if (!it.length) return '';
-    return it.some(function (c) { return /^paso\b/i.test(c.etiqueta || ''); }) ? pasos(b, it) : beneficios(it);
+    return it.some(esPaso) ? pasos(b, it, !!p && p.id === 'rutas-google-maps') : beneficios(it);
   }
 
   /* ---------- en pantalla: entrada de los beneficios y avance automático del paso a paso ---------- */
@@ -147,12 +153,12 @@
     var quieto = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches, IO = 'IntersectionObserver' in root;
     Array.prototype.forEach.call(el.querySelectorAll('[data-anim]'), function (g) {
       if (g._an || quieto || !IO) return; g._an = 1; g.classList.add('pre');
-      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { g.classList.remove('pre'); g.classList.add('in'); io.disconnect(); } }, { threshold: 0.15 });
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { g.classList.remove('pre'); g.classList.add('in'); io.disconnect(); } }, { threshold: 0 });   /* 0: una cuadrícula más alta que la pantalla también entra */
       io.observe(g);
     });
     Array.prototype.forEach.call(el.querySelectorAll('[data-stepper]'), function (w) {
       if (w._st) return; w._st = 1;
-      var bs = w.querySelectorAll('.st-step'), sc = w.querySelectorAll('.st-scr'), svg = w.querySelector('svg'), k = 0, t = 0, ve = false, mano = quieto;
+      var bs = w.querySelectorAll('.st-step'), sc = w.querySelectorAll('.st-scr'), svg = w.querySelector('svg'), ph = w.querySelector('.st-phone'), k = 0, t = 0, ve = false, mano = quieto;
       if (quieto) { w.classList.add('manual'); if (svg && svg.pauseAnimations) svg.pauseAnimations(); }
       function ir(i) {
         k = (i + bs.length) % bs.length;
@@ -160,7 +166,11 @@
         Array.prototype.forEach.call(sc, function (s, j) { s.classList.toggle('on', j === Math.min(k, sc.length - 1)); });
       }
       function sigue() { clearTimeout(t); if (!mano && ve) t = setTimeout(function () { ir(k + 1); sigue(); }, DUR); }
-      Array.prototype.forEach.call(bs, function (b, j) { b.addEventListener('click', function () { mano = true; w.classList.add('manual'); clearTimeout(t); ir(j); }); });
+      Array.prototype.forEach.call(bs, function (b, j) { b.addEventListener('click', function () {
+        mano = true; w.classList.add('manual'); clearTimeout(t); ir(j);
+        /* en el teléfono el celular va arriba de la lista: al tocar los últimos pasos quedaría fuera de la vista */
+        if (ph && root.matchMedia && root.matchMedia('(max-width:760px)').matches) ph.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
+      }); });
       if (IO) new IntersectionObserver(function (es) { ve = es[es.length - 1].isIntersecting; w.classList.toggle('vis', ve); if (ve) { ir(k); sigue(); } else clearTimeout(t); }, { threshold: 0.35 }).observe(w);
       ir(0);
     });

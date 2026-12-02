@@ -235,10 +235,11 @@
       note(b.nota || 'Mapa interactivo: se puede desplazar y acercar. Toca un elemento para ver su nombre y detalle.') + '</div>';
   };
 
-  function section(b, last, avance) {
+  function section(b, last, av) {
     var f = R[b.tipo]; if (!f) return '';
-    /* Tecnología: los beneficios salen con íconos y el paso a paso con el celular animado (avance.js) */
-    var body = avance && b.tipo === 'tarjetas' && root.SETPAvance ? root.SETPAvance.tarjetas(b) + note(b.nota) : f(b); if (!body) return '';
+    /* av = proyecto de Tecnología: los beneficios salen con íconos y el paso a paso con el celular animado (avance.js) */
+    var tj = av && b.tipo === 'tarjetas' && root.SETPAvance ? root.SETPAvance.tarjetas(b, av) : null;
+    var body = tj !== null ? (tj && tj + note(b.nota)) : f(b); if (!body) return '';   /* sin tarjetas no se publica, aunque tenga nota */
     var showHead = b.tipo !== 'destacado' && (b.titulo || b.subtitulo);
     return '<section class="block" id="b-' + esc(b.id || '') + '" data-tipo="' + esc(b.tipo) + '"' + (last ? ' style="border-bottom:none"' : '') + '><div class="wrap">' +
       (showHead ? head(b, b.tipo) : '') + body + '</div></section>';
@@ -246,7 +247,7 @@
 
   /* Página completa de un proyecto */
   function page(p) {
-    var av = p.categoria === 'tecnologia';
+    var av = p.categoria === 'tecnologia' ? p : null;
     var blocks = (p.bloques || []).map(function (b) { return { b: b, h: section(b, false, av) }; }).filter(function (x) { return x.h; });
     if (blocks.length) blocks[blocks.length - 1].h = section(blocks[blocks.length - 1].b, true, av);
     return '<div class="page proyecto" id="p-' + esc(p.id) + '" data-id="' + esc(p.id) + '">' + hero(p) + blocks.map(function (x) { return x.h; }).join('') + '</div>';

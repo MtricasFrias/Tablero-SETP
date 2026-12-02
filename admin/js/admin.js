@@ -54,6 +54,14 @@
     var d = await API('admin?a=compare');
     S.hayCambios = d.hayCambios; S.pubMeta = d.publicado; pintarBarra(); return { draft: d.draft, pub: d.pub };   /* sin tomar su rev: los datos en pantalla siguen siendo los cargados */
   }
+  /* ocultar o mostrar: de a una petición (la siguiente espera a esta y al autoguardado, y sale con el rev nuevo). null si hay que recargar.
+     No depende de que el último guardado haya salido bien: con un borrador inválido también se puede ocultar un proyecto al instante. */
+  async function visibilidad(id, visible) {
+    await guardar(); if (S.conflicto) return null;
+    S.saving = true;
+    try { var r = await API('admin?a=visibility', { method: 'POST', body: { id: id, visible: visible, rev: S.rev } }); S.rev = r.rev; S.hayCambios = r.hayCambios; return r; }
+    finally { S.saving = false; }
+  }
   function difDocs(draft, pub) {
     var pm = {}, out = []; ((pub && pub.proyectos) || []).forEach(function (p) { pm[p.id] = p; });
     var diff = function (a, b) { return JSON.stringify(a) !== JSON.stringify(b); };
@@ -210,7 +218,7 @@
       var nuevo = !p.visible;
       if (nuevo && !(await UI.confirmar('«' + p.nombre + '» se mostrará al público ahora mismo (si el proyecto tiene cambios sin publicar, se verán al publicar). ¿Estás seguro de que la información es correcta?', { titulo: '¿Mostrar este proyecto?', si: 'Sí, mostrarlo' }))) return;
       sw.disabled = true;
-      try { if (!(await guardar())) { sw.disabled = false; return; } var r = await API('admin?a=visibility', { method: 'POST', body: { id: p.id, visible: nuevo, rev: S.rev } }); p.visible = r.visible; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); pintar(); toast(nuevo ? '«' + p.nombre + '» ahora es visible para el público.' : '«' + p.nombre + '» quedó oculto: el público ya no lo ve.', 'ok'); }
+      try { var r = await visibilidad(p.id, nuevo); if (!r) { sw.disabled = false; return; } p.visible = r.visible; pintarBarra(); pintar(); toast(nuevo ? '«' + p.nombre + '» ahora es visible para el público.' : '«' + p.nombre + '» quedó oculto: el público ya no lo ve.', 'ok'); }
       catch (e) { sw.disabled = false; if (e.status === 409) conflicto(e); else falla(e); }
     }
     pintar();
@@ -301,7 +309,7 @@
     var swBtn = h('button', { type: 'button', class: 'sw' + (p.visible ? ' on' : ''), role: 'switch', 'aria-checked': p.visible ? 'true' : 'false', 'aria-label': 'Visible en el sitio público' }, h('span', { class: 'sw-k' })), swT = h('span', { class: 'sw-t', text: p.visible ? 'Visible en el sitio' : 'Oculto al público' });
     swBtn.addEventListener('click', async function () {
       var nuevo = !p.visible; if (nuevo && !(await UI.confirmar('«' + p.nombre + '» se mostrará al público (los cambios sin publicar se verán al publicar). ¿La información ya es correcta?', { titulo: '¿Mostrar este proyecto?', si: 'Sí, mostrarlo' }))) return;
-      swBtn.disabled = true; try { if (!(await guardar())) { swBtn.disabled = false; return; } var r = await API('admin?a=visibility', { method: 'POST', body: { id: p.id, visible: nuevo, rev: S.rev } }); p.visible = r.visible; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); swBtn.classList.toggle('on', p.visible); swBtn.setAttribute('aria-checked', p.visible ? 'true' : 'false'); swT.textContent = p.visible ? 'Visible en el sitio' : 'Oculto al público'; toast(p.visible ? 'Ahora es visible para el público.' : 'Quedó oculto al público.', 'ok'); enviarPrev(); }
+      swBtn.disabled = true; try { var r = await visibilidad(p.id, nuevo); if (!r) { swBtn.disabled = false; return; } p.visible = r.visible; pintarBarra(); swBtn.classList.toggle('on', p.visible); swBtn.setAttribute('aria-checked', p.visible ? 'true' : 'false'); swT.textContent = p.visible ? 'Visible en el sitio' : 'Oculto al público'; toast(p.visible ? 'Ahora es visible para el público.' : 'Quedó oculto al público.', 'ok'); enviarPrev(); }
       catch (e) { if (e.status === 409) conflicto(e); else falla(e); } swBtn.disabled = false;
     });
     var prevAside = h('aside', { class: 'prev', 'aria-label': 'Vista previa' });
@@ -410,14 +418,14 @@
           try { var r = await API('admin?a=discard', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('Listo: el borrador volvió a lo publicado.', 'ok'); } catch (e) { falla(e); } }),
         btn('alerta', 'Volver al contenido inicial del tablero', 'danger', async function () {
           if (!(await UI.confirmar('Se reemplazará el borrador por el contenido incluido en la última actualización del tablero (proyectos y gestiones). Lo publicado no cambia hasta que publiques. Si vas a perder trabajo, descarga antes un respaldo.', { titulo: '¿Volver al contenido inicial?', si: 'Sí, reemplazar el borrador', peligro: true }))) return;
-          try { var r = await API('admin?a=seed', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); toast('El borrador volvió al contenido inicial.', 'ok'); } catch (e) { falla(e); } }))));
+          try { var r = await API('admin?a=seed', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('El borrador volvió al contenido inicial.', 'ok'); } catch (e) { falla(e); } }))));
     try {
       var r = await API('admin?a=history'); cargando.remove();
       if (!r.versiones.length) { cont.appendChild(h('p', { class: 'vacio', style: { margin: '16px 20px' }, text: 'Todavía no has publicado ninguna versión. Aparecerán aquí cuando publiques.' })); return; }
       r.versiones.forEach(function (v, i) { cont.appendChild(h('div', { class: 'proy' }, h('div', { class: 'pn' }, h('b', { text: fecha(v.ts) + (i === 0 ? ' · la más reciente' : '') }), h('small', { text: 'Por ' + v.by + ' · ' + v.proyectos + ' proyectos (' + v.visibles + ' visibles)' + (v.nota ? ' · «' + v.nota + '»' : '') })),
         h('div', { class: 'proy-a' }, btn('deshacer', 'Cargar en el borrador', 'small', async function () {
           if (!(await UI.confirmar('El borrador se reemplazará por esta versión. El público no verá nada nuevo hasta que publiques.', { titulo: '¿Cargar esta versión?', si: 'Sí, cargarla' }))) return;
-          try { var x = await API('admin?a=restore', { method: 'POST', body: { id: v.id } }); S.datos = x.datos; S.rev = x.rev; S.hayCambios = x.hayCambios; S.dirty = false; pintarBarra(); toast('Versión cargada en el borrador. Revísala y publica si todo está bien.', 'ok'); location.hash = '#/proyectos'; } catch (e) { falla(e); } })))); });
+          try { var x = await API('admin?a=restore', { method: 'POST', body: { id: v.id } }); S.datos = x.datos; S.rev = x.rev; S.hayCambios = x.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('Versión cargada en el borrador. Revísala y publica si todo está bien.', 'ok'); location.hash = '#/proyectos'; } catch (e) { falla(e); } })))); });
     } catch (e) { cargando.remove(); falla(e); }
   }
 

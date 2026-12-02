@@ -4,23 +4,24 @@ const crypto = require('node:crypto');
 const L = require('./_lib');
 const { sanitizeDoc } = require('./_schema');
 
-/* Actualización única (2-dic-2026, la tercera del día): en Patiotalleres quita la frase que prometía tener los patiotalleres listos para la
-   entrada de la flota (no venía de la fuente). Cambia solo esas frases, en lo publicado y en el borrador del panel; lo demás, incluidos los
-   cambios guardados sin publicar, queda igual. Queda en Versiones como cualquier publicación y corre una sola vez (MIG_KEY). */
-const MIG_KEY = 'setp:mig:2026-12-02-patiotalleres-flota';
-const MIG_NOTA = 'Patiotalleres: sin la frase sobre la entrada de la flota';
-const MIG_ID = 'patiotalleres-predios';
-const CAMBIOS = [
-  [' Reservar el suelo con anticipación permite tenerlos listos antes de la entrada de la flota.', ''],
-  ['Tener el suelo reservado con anticipación permite construir los patiotalleres a tiempo para la entrada de la flota.', 'La compra de estos predios es el paso previo para construir los patiotalleres del sistema.']
-];
+/* Actualización única (2-dic-2026, la cuarta del día): en Rutas en Google Maps cambia el beneficio que afirmaba, sin un dato que lo respalde,
+   que «más gente se anima a usar el transporte público». Cambia solo esa frase, en lo publicado y en el borrador del panel; lo demás, incluidos
+   los cambios guardados sin publicar, queda igual. Queda en Versiones como cualquier publicación y corre una sola vez (MIG_KEY).
+   (La anterior, 'setp:mig:2026-12-02-patiotalleres-flota', ya corrió en producción.) */
+const MIG_KEY = 'setp:mig:2026-12-02-rutas-beneficio';
+const MIG_NOTA = 'Rutas en Google Maps: beneficio «Más confianza al viajar» sin afirmar un efecto';
+const MIG_ID = 'rutas-google-maps';
+const CAMBIOS = [['Más gente se anima a usar el transporte público.', 'Te mueves por la ciudad con la información a la mano.']];
 const cambiar = t => CAMBIOS.reduce((x, [a, b]) => x.split(a).join(b), t);
 const migPendiente = d => { const p = (d.proyectos || []).find(x => x.id === MIG_ID); return !!p && CAMBIOS.some(([a]) => JSON.stringify(p).includes(a)); };
 function conMig(doc) {
   const x = JSON.parse(JSON.stringify(doc)), p = x.proyectos.find(q => q.id === MIG_ID);
   if (p) {
     if (p.portada && typeof p.portada.descripcion === 'string') p.portada.descripcion = cambiar(p.portada.descripcion);
-    for (const b of p.bloques || []) if (typeof b.texto === 'string') b.texto = cambiar(b.texto);
+    for (const b of p.bloques || []) {
+      if (typeof b.texto === 'string') b.texto = cambiar(b.texto);
+      for (const c of b.items || []) if (c && typeof c.texto === 'string') c.texto = cambiar(c.texto);
+    }
   }
   return sanitizeDoc(x);
 }
