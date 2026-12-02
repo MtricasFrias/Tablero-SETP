@@ -26,6 +26,8 @@
 
   /* ================== guardado automático del borrador ================== */
   function marcar() { S.dirty = true; S.estadoGuardado = 'pend'; pintarBarra(); clearTimeout(S.timer); S.timer = setTimeout(guardar, 1200); }
+  /* otra persona (o una actualización del sistema) cambió el borrador: hay que recargar; seguir guardando pisaría su versión */
+  function conflicto(e) { if (S.conflicto) return; S.conflicto = true; UI.modal({ titulo: 'Alguien más guardó cambios', sinCerrar: true, cuerpo: h('p', { text: e.message }), acciones: [{ texto: 'Recargar el panel', clase: 'pri', onClick: function () { S.dirty = false; location.reload(); return false; } }] }); }
   async function guardar() {
     clearTimeout(S.timer);
     while (S.saving) await new Promise(function (r) { setTimeout(r, 80); });
@@ -36,7 +38,7 @@
       S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = JSON.stringify(S.datos) !== snap; S.estadoGuardado = S.dirty ? 'pend' : 'ok';
     } catch (e) {
       S.estadoGuardado = 'error';
-      if (e.status === 409) { UI.modal({ titulo: 'Alguien más guardó cambios', sinCerrar: true, cuerpo: h('p', { text: e.message }), acciones: [{ texto: 'Recargar el panel', clase: 'pri', onClick: function () { S.dirty = false; location.reload(); return false; } }] }); }
+      if (e.status === 409) conflicto(e);
       else if (e.status !== 401) toast(e.message + (e.red ? '' : ' Tus cambios siguen en pantalla; corrige y se intentará guardar de nuevo.'), 'err');
       if (e.status !== 409 && e.status !== 401 && !e.red) S.dirty = true;
     }
@@ -50,7 +52,7 @@
   async function comparar() { /* borrador y publicado tal como los guarda el servidor, para comparar manzanas con manzanas */
     await guardar();
     var d = await API('admin?a=compare');
-    S.rev = d.rev; S.hayCambios = d.hayCambios; S.pubMeta = d.publicado; pintarBarra(); return { draft: d.draft, pub: d.pub };
+    S.hayCambios = d.hayCambios; S.pubMeta = d.publicado; pintarBarra(); return { draft: d.draft, pub: d.pub };   /* sin tomar su rev: los datos en pantalla siguen siendo los cargados */
   }
   function difDocs(draft, pub) {
     var pm = {}, out = []; ((pub && pub.proyectos) || []).forEach(function (p) { pm[p.id] = p; });
@@ -208,8 +210,8 @@
       var nuevo = !p.visible;
       if (nuevo && !(await UI.confirmar('«' + p.nombre + '» se mostrará al público ahora mismo (si el proyecto tiene cambios sin publicar, se verán al publicar). ¿Estás seguro de que la información es correcta?', { titulo: '¿Mostrar este proyecto?', si: 'Sí, mostrarlo' }))) return;
       sw.disabled = true;
-      try { await guardar(); var r = await API('admin?a=visibility', { method: 'POST', body: { id: p.id, visible: nuevo } }); p.visible = r.visible; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); pintar(); toast(nuevo ? '«' + p.nombre + '» ahora es visible para el público.' : '«' + p.nombre + '» quedó oculto: el público ya no lo ve.', 'ok'); }
-      catch (e) { sw.disabled = false; falla(e); }
+      try { if (!(await guardar())) { sw.disabled = false; return; } var r = await API('admin?a=visibility', { method: 'POST', body: { id: p.id, visible: nuevo, rev: S.rev } }); p.visible = r.visible; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); pintar(); toast(nuevo ? '«' + p.nombre + '» ahora es visible para el público.' : '«' + p.nombre + '» quedó oculto: el público ya no lo ve.', 'ok'); }
+      catch (e) { sw.disabled = false; if (e.status === 409) conflicto(e); else falla(e); }
     }
     pintar();
     if (S.hayCambios) { try { var c = await comparar(); difDocs(c.draft, c.pub).forEach(function (d) { cambios[d.p.id] = d.t; }); if (S.main && S.main.contains(cont)) pintar(); } catch (e) {} }
@@ -299,8 +301,8 @@
     var swBtn = h('button', { type: 'button', class: 'sw' + (p.visible ? ' on' : ''), role: 'switch', 'aria-checked': p.visible ? 'true' : 'false', 'aria-label': 'Visible en el sitio público' }, h('span', { class: 'sw-k' })), swT = h('span', { class: 'sw-t', text: p.visible ? 'Visible en el sitio' : 'Oculto al público' });
     swBtn.addEventListener('click', async function () {
       var nuevo = !p.visible; if (nuevo && !(await UI.confirmar('«' + p.nombre + '» se mostrará al público (los cambios sin publicar se verán al publicar). ¿La información ya es correcta?', { titulo: '¿Mostrar este proyecto?', si: 'Sí, mostrarlo' }))) return;
-      swBtn.disabled = true; try { await guardar(); var r = await API('admin?a=visibility', { method: 'POST', body: { id: p.id, visible: nuevo } }); p.visible = r.visible; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); swBtn.classList.toggle('on', p.visible); swBtn.setAttribute('aria-checked', p.visible ? 'true' : 'false'); swT.textContent = p.visible ? 'Visible en el sitio' : 'Oculto al público'; toast(p.visible ? 'Ahora es visible para el público.' : 'Quedó oculto al público.', 'ok'); enviarPrev(); }
-      catch (e) { falla(e); } swBtn.disabled = false;
+      swBtn.disabled = true; try { if (!(await guardar())) { swBtn.disabled = false; return; } var r = await API('admin?a=visibility', { method: 'POST', body: { id: p.id, visible: nuevo, rev: S.rev } }); p.visible = r.visible; S.rev = r.rev; S.hayCambios = r.hayCambios; pintarBarra(); swBtn.classList.toggle('on', p.visible); swBtn.setAttribute('aria-checked', p.visible ? 'true' : 'false'); swT.textContent = p.visible ? 'Visible en el sitio' : 'Oculto al público'; toast(p.visible ? 'Ahora es visible para el público.' : 'Quedó oculto al público.', 'ok'); enviarPrev(); }
+      catch (e) { if (e.status === 409) conflicto(e); else falla(e); } swBtn.disabled = false;
     });
     var prevAside = h('aside', { class: 'prev', 'aria-label': 'Vista previa' });
     frame = h('iframe', { src: 'preview.html', title: 'Vista previa de la página del proyecto', class: 'prev-frame' });

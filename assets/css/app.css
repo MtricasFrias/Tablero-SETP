@@ -397,13 +397,15 @@ body.on-home.night .home-logo-r img{filter:drop-shadow(0 0 1.4px rgba(255,255,25
 .scene-copy .kicker{font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:#8A5A00; font-weight:800; transition:color 1.2s}
 .scene-copy h2{font-size:clamp(24px,3.2vw,46px); font-weight:800; margin:6px 0 8px; color:var(--navy); transition:color 1.2s}
 .scene-copy p{font-size:clamp(13px,1.11vw,16px); color:#3C4A6B; line-height:1.55; max-width:720px; margin:0 auto; transition:color 1.2s}
-@media(min-width:701px) and (max-width:1000px){.scene-copy .kicker{display:none}}
+@media(min-width:701px) and (max-width:1000px){.scene-copy .kicker,.scene-copy p{display:none}}   /* el párrafo tapaba los rótulos de Tecnología y Semáforos */
 .home:not([data-open=""]) .scene-copy{opacity:0; transform:translateY(-16px); pointer-events:none}
 .home[data-mode="night"] .scene-copy .kicker{color:#FFD466}
 .home[data-mode="night"] .scene-copy h2{color:#fff}
 .home[data-mode="night"] .scene-copy p{color:#C5CFF0}
 /* puntos interactivos */
 .spot{position:absolute; z-index:2; border:0; background:none; cursor:pointer; padding:0; border-radius:18px; -webkit-tap-highlight-color:transparent; transition:opacity .5s}
+.spot[data-cat="vias"]{z-index:3} .spot[data-cat="tecnologia"]{z-index:1}   /* la caja del patiotaller tapaba el rótulo de Vías y la de la valla el de Paraderos */
+@media(min-width:701px) and (max-width:840px){.spot[data-cat="patiotalleres"]{--tl:-5%}}   /* sin esto el interruptor día/noche tapa el rótulo */
 .spot:focus-visible{outline:3px solid var(--navy); outline-offset:4px}
 .spot::before{content:""; position:absolute; inset:0; border-radius:18px; background:var(--spc); opacity:0; transition:opacity .3s}
 .spot:hover::before,.spot:focus-visible::before{opacity:.13}
@@ -549,6 +551,10 @@ body.on-home.night .home-logo-r img{filter:drop-shadow(0 0 1.4px rgba(255,255,25
 .home[data-mode="night"] .pane-cap h3{color:#fff}
 .home[data-mode="night"] .pane-cap p{color:#C5CFF0}
 .pane.show .pane-cap{opacity:1; transform:none}
+@media(min-width:701px){   /* el título del panel queda encima de la valla o del semáforo: fondo para que se lea */
+  .pane-cap{align-self:flex-start; background:rgba(255,255,255,.88); border-radius:14px; padding:6px 14px}
+  .home[data-mode="night"] .pane-cap{background:rgba(11,22,64,.88)}
+}
 .sign{--sg:#1D4ED8; --sf:#fff; position:relative; display:flex; align-items:center; gap:14px; text-align:left; border:0; cursor:pointer; padding:14px 18px; border-radius:16px;
   color:var(--sf); background:var(--sg); box-shadow:0 14px 30px rgba(10,31,92,.28), inset 0 0 0 3px rgba(255,255,255,.92);
   transform-origin:50% 0; transform:translateY(-50px) rotate(-2.5deg) scale(.92); opacity:0; pointer-events:none;

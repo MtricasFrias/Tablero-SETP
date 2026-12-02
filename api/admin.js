@@ -18,6 +18,7 @@ async function ensureDraft(req, by) {
   if (!(await meta())) await L.setJSON('setp:pubmeta', { rev: 1, ts: Date.now(), by: 'inicial', nota: pub ? 'Versión publicada' : 'Contenido inicial del tablero' });
   return d;
 }
+const CONFLICTO = { error: 'conflicto', mensaje: 'Otra persona guardó cambios mientras editabas. Recarga el panel para ver la versión más reciente.' };
 const estado = (d, m) => ({ rev: d.rev, hayCambios: !m || m.rev !== d.rev, publicado: m });
 
 module.exports = async function handler(req, res) {
@@ -33,12 +34,13 @@ module.exports = async function handler(req, res) {
     if (a === 'compare' && req.method === 'GET') { /* borrador y lo que ve hoy el público, ambos ya validados, para mostrar qué cambiaría al publicar */
       const d = await ensureDraft(req, by), m = await meta();
       const pub = (await L.getJSON('setp:pub')) || sanitizeDoc(await L.loadSeed(req));
-      return L.send(res, 200, Object.assign({ draft: d.datos, pub }, estado(d, m)));
+      const e = estado(d, m); delete e.rev;   /* sin rev: el panel no puede darse por enterado de una versión cuyos datos no cargó (al guardar pisaría cambios ajenos) */
+      return L.send(res, 200, Object.assign({ draft: d.datos, pub }, e));
     }
     if (a === 'draft' && req.method === 'PUT') {
       const body = await L.readBody(req);
       const cur = await ensureDraft(req, by), m = await meta();
-      if (Number(body.rev) !== cur.rev) return L.send(res, 409, { error: 'conflicto', rev: cur.rev, mensaje: 'Otra persona guardó cambios mientras editabas. Recarga el panel para ver la versión más reciente.' });
+      if (Number(body.rev) !== cur.rev) return L.send(res, 409, Object.assign({ rev: cur.rev }, CONFLICTO));
       const datos = sanitizeDoc(body.datos);
       const nd = { rev: cur.rev + 1, datos, ts: Date.now(), by };
       await L.setJSON('setp:draft', nd);
@@ -74,6 +76,8 @@ module.exports = async function handler(req, res) {
       const body = await L.readBody(req, 5000);
       const id = String(body.id || ''), vis = body.visible === true;
       const d = await ensureDraft(req, by); let m = await meta();
+      const conRev = body.rev !== undefined;   /* el panel manda la versión que tiene; los abiertos antes de este cambio no la mandan */
+      if (conRev && Number(body.rev) !== d.rev) return L.send(res, 409, Object.assign({ rev: d.rev }, CONFLICTO));
       const pend = !m || m.rev !== d.rev;
       let pub = await L.getJSON('setp:pub');
       if (!pub) pub = sanitizeDoc(await L.loadSeed(req));
@@ -84,7 +88,9 @@ module.exports = async function handler(req, res) {
       const nd = { rev: d.rev + 1, datos: d.datos, ts: Date.now(), by };
       m = Object.assign({}, m || {}, { rev: pend ? (m ? m.rev : 0) : nd.rev, ts: pend ? (m ? m.ts : Date.now()) : Date.now(), by });
       await L.pipeline([['SET', 'setp:draft', JSON.stringify(nd)], ['SET', 'setp:pub', JSON.stringify(pub)], ['SET', 'setp:pubmeta', JSON.stringify(m)]]);
-      return L.send(res, 200, Object.assign({ ok: true, visible: vis }, estado(nd, m)));
+      const out = Object.assign({ ok: true, visible: vis }, estado(nd, m));
+      if (!conRev) delete out.rev;   /* panel viejo: sin la versión nueva, su próximo guardado da conflicto y pide recargar en vez de pisar el borrador */
+      return L.send(res, 200, out);
     }
 
     if (a === 'img') {

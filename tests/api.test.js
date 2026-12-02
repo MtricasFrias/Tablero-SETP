@@ -79,11 +79,16 @@ test('publicar, ocultar y mostrar: el público ve el cambio', async () => {
   assert.equal((await call('/api/data', { auth: false })).json.proyectos.find(p => p.id === 'cra5-fase2').visible, false, 'ocultar es inmediato para el público');
   assert.equal((await call('/api/admin?a=draft')).json.datos.proyectos.find(p => p.id === 'cra5-fase2').visible, false);
   await call('/api/admin?a=visibility', { method: 'POST', body: { id: 'cra5-fase2', visible: true } });
+  const v0 = (await call('/api/admin?a=draft')).json.rev;
+  assert.equal((await call('/api/admin?a=visibility', { method: 'POST', body: { id: 'cra5-fase2', visible: false, rev: v0 - 1 } })).status, 409, 'con una versión vieja del borrador no se aplica');
+  const vok = await call('/api/admin?a=visibility', { method: 'POST', body: { id: 'cra5-fase2', visible: true, rev: v0 } }); assert.equal(vok.status, 200); assert.equal(vok.json.rev, v0 + 1);
+  const vold = await call('/api/admin?a=visibility', { method: 'POST', body: { id: 'cra5-fase2', visible: true } }); assert.equal(vold.status, 200); assert.equal(vold.json.rev, undefined, 'panel viejo: no recibe la versión');
   assert.equal((await call('/api/admin?a=visibility', { method: 'POST', body: { id: 'no-existe', visible: true } })).status, 404);
 });
 
 test('comparar: borrador frente a lo público (o a la semilla si aún no se publicó)', async () => {
   const c = await call('/api/admin?a=compare'); assert.equal(c.status, 200); assert.equal(c.json.pub.proyectos.length, N); assert.ok(c.json.draft.proyectos.length >= N);
+  assert.equal(c.json.rev, undefined, 'comparar no entrega la versión del borrador');
   assert.equal((await call('/api/admin?a=compare', { auth: false })).status, 401);
 });
 
