@@ -330,6 +330,7 @@
     /* «Estructura estándar»: las 10 secciones que tienen todos los proyectos, en el mismo orden */
     function pintarEstructura() {
       estd.innerHTML = '';
+      if (p.categoria === 'tecnologia') { estd.appendChild(h('div', { class: 'help-box' }, h('b', { text: 'Tecnología: avance ya hecho' }), h('p', { class: 'muted', text: 'En el sitio su página no muestra los círculos de avance (EyD, Físico, Financiero) ni la ficha PDF. Explica cómo funciona, los beneficios y el paso a paso con secciones de texto y de tarjetas.' }))); return; }
       var faltan = SCHEMAS.faltan(p.bloques), hay = {}, llena = {};
       var R = window.SETPRender, conDatos = function (b) { return !R || !R.conContenido || R.conContenido(b); };
       p.bloques.forEach(function (b) { var k = SCHEMAS.plantillaDe(b); hay[k] = true; if (conDatos(b)) llena[k] = true; });

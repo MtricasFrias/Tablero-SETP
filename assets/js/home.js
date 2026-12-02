@@ -74,7 +74,7 @@
     semaforos:{name:'Semáforos',sub:'Modernización de la red semafórica',pc:'#00913A',side:'right',cam:{tx:-1000,ty:-470,k:2}},
     paraderos:{name:'Paraderos',sub:'Suministro e instalación de paraderos',pc:'#D98F00',side:'right',cam:{tx:-210,ty:-524,k:2.1}},
     complementaria:{name:'Infraestructura complementaria',sub:'Cicloinfraestructura y adecuación de andenes',pc:'#7C3AED',side:'right',cam:{tx:-810,ty:-628,k:2}},
-    tecnologia:{name:'Tecnología',sub:'Información al usuario: rutas del transporte público en Google Maps',pc:'#BE185D',side:'right',cam:{tx:-696,ty:-245,k:2.1}},
+    tecnologia:{name:'Tecnología',sub:'Información al usuario: rutas del transporte público en Google Maps',pc:'#BE185D',side:'right',cam:{tx:-696,ty:-245,k:2.1},u:['avance','avances']},
     patiotalleres:{name:'Patiotalleres',sub:'Predios para guardar, mantener y despachar la flota',pc:'#0F766E',side:'left',cam:{tx:-1043,ty:-374,k:1.8}}
   };
   let cur='',busy=false,zoomT=0;
@@ -210,7 +210,7 @@
   /* Conteo de proyectos por categoría (rótulos de la escena y botones del teléfono) */
   function updateCounts(){
     Object.keys(CATS).forEach(id=>{
-      const n=SETP.projects(id).length, t=n===1?'1 proyecto':n+' proyectos';
+      const n=SETP.projects(id).length, u=CATS[id].u||['proyecto','proyectos'], t=n===1?'1 '+u[0]:n+' '+u[1];
       document.querySelectorAll('.spot[data-cat="'+id+'"]').forEach(s=>{ s.setAttribute('aria-label',CATS[id].name+': '+t+'. Toca para acercarte.'); const sm=s.querySelector('.spot-tag small'); if(sm) sm.textContent='· '+t; });
       document.querySelectorAll('.cat-btn[data-cat="'+id+'"] small').forEach(sm=>{ sm.textContent=t; });
     });

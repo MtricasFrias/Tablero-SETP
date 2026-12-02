@@ -142,5 +142,5 @@
   window.SCHEMAS = { TIPOS: TIPOS, PRESETS: PRESETS, PROYECTO: PROYECTO, PORTADA: PORTADA, ESTADOS: ESTADOS, GESTIONES: GESTIONES, indicadoresStd: indicadoresStd, ESTANDAR: ESTANDAR, ORDEN: ORDEN, plantillaDe: plantillaDe, posicion: posicion, ordenar: ordenar, faltan: faltan, desdePreset: desdePreset,
     CATEGORIAS: [{ id: 'vias', nombre: 'Vías', icono: '🛣️', ayuda: 'Rehabilitación de la malla vial' }, { id: 'semaforos', nombre: 'Semáforos', icono: '🚦', ayuda: 'Modernización de la red semafórica' }, { id: 'paraderos', nombre: 'Paraderos', icono: '🚏', ayuda: 'Suministro e instalación de paraderos' },
       { id: 'complementaria', nombre: 'Infraestructura complementaria', icono: '🚲', ayuda: 'Cicloinfraestructura y adecuación de andenes' },
-      { id: 'tecnologia', nombre: 'Tecnología', icono: '📱', ayuda: 'Información al usuario, recaudo y control de flota' }, { id: 'patiotalleres', nombre: 'Patiotalleres', icono: '🚌', ayuda: 'Predios y patios para guardar, mantener y despachar la flota' }] };
+      { id: 'tecnologia', nombre: 'Tecnología', icono: '📱', ayuda: 'Avances ya hechos (p. ej. información al usuario): se explican con beneficios y paso a paso, sin círculos de avance' }, { id: 'patiotalleres', nombre: 'Patiotalleres', icono: '🚌', ayuda: 'Predios y patios para guardar, mantener y despachar la flota' }] };
 })();

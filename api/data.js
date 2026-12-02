@@ -4,12 +4,13 @@ const crypto = require('node:crypto');
 const L = require('./_lib');
 const { sanitizeDoc } = require('./_schema');
 
-/* Actualización única (2-dic-2026, tarde): pone en lo publicado y en el borrador del panel los proyectos MIG_IDS tal como
+/* Actualización única (2-dic-2026, tarde; la segunda del día): pone en lo publicado y en el borrador del panel los proyectos MIG_IDS tal como
    están en data/seed.json (los reemplaza o los agrega; no toca nada más, así se respetan los cambios guardados en el panel,
    que siguen pendientes de publicar si lo estaban). Queda en Versiones como cualquier publicación y corre una sola vez (MIG_KEY). */
-const MIG_KEY = 'setp:mig:2026-12-02-tecnologia-patiotalleres';
-const MIG_IDS = ['cra5-cicloinfraestructura', 'rutas-google-maps', 'patiotalleres-predios'];
-const MIG_NOTA = 'Tecnología (rutas en Google Maps), Patiotalleres y datos de SECOP II de la ciclorruta Carrera 5';
+const MIG_KEY = 'setp:mig:2026-12-02-tecnologia-avance';
+const MIG_IDS = ['rutas-google-maps'];
+const MIG_NOTA = 'Tecnología: rutas en Google Maps como avance ya hecho (cómo funciona, beneficios y paso a paso)';
+const migPendiente = d => { const r = d.proyectos.find(p => p.id === 'rutas-google-maps'); return !r || !(r.bloques || []).some(b => b.id === 'btec3'); };
 function conMig(doc, seed) {
   const x = JSON.parse(JSON.stringify(doc));
   for (const id of MIG_IDS) {
@@ -44,7 +45,7 @@ module.exports = async function handler(req, res) {
     if (!L.hasStorage()) return L.send(res, 404, { error: 'sin_datos' });
     let d = await L.getJSON('setp:pub');
     if (!d) return L.send(res, 404, { error: 'sin_datos' });
-    if (!d.proyectos.some(p => p.id === 'patiotalleres-predios')) d = (await migrar(req, d)) || d;
+    if (migPendiente(d)) d = (await migrar(req, d)) || d;
     return L.send(res, 200, d, { 'Cache-Control': 'public, max-age=0, s-maxage=20, stale-while-revalidate=120' });
   } catch (e) { return L.send(res, 502, { error: 'error' }); }
 };

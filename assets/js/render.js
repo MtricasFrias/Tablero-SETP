@@ -95,13 +95,15 @@
       }
       eq = '<div class="hero-meta hero-eq">' + parts.join('') + '</div>' + (v.nota ? '<p class="map-note" style="max-width:640px">' + esc(v.nota) + '</p>' : '');
     }
-    var ind = indicadores(h.indicadores).map(gauge).join('');
+    /* Tecnología reúne avances ya hechos (p. ej. rutas en Google Maps): su página no lleva círculos de avance ni ficha PDF */
+    var avance = p.categoria === 'tecnologia';
+    var ind = avance ? '' : indicadores(h.indicadores).map(gauge).join('');
     var side = ind ? '<div class="gauge-card"><div class="g-row">' + ind + '</div>' +
       '<div class="gauge-legend"><span><i style="background:var(--green)"></i> Ejecutado</span><span><i style="background:var(--pending)"></i> Pendiente</span></div></div>' : '';
     var desc = paras(h.descripcion).map(function (t) { return '<p class="desc">' + esc(t) + '</p>'; }).join('');
     /* hito reciente (p. ej. «Elegibilidad obtenida en septiembre de 2026») y botón de la ficha en PDF */
     if (p.hito) chips += '<span class="chip t-hito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' + esc(p.hito) + '</span>';
-    var pdf = p.proximo ? '' : '<div class="hero-acts"><button type="button" class="btn-pdf" data-pdf="' + esc(p.id) + '" title="Ficha del proyecto en PDF (tamaño carta) con la información publicada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lbl">Descargar ficha PDF</span></button></div>';
+    var pdf = (p.proximo || avance) ? '' : '<div class="hero-acts"><button type="button" class="btn-pdf" data-pdf="' + esc(p.id) + '" title="Ficha del proyecto en PDF (tamaño carta) con la información publicada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lbl">Descargar ficha PDF</span></button></div>';
     return '<section class="hero"><div class="wrap hero-grid"' + (side ? '' : ' style="grid-template-columns:1fr"') + '><div class="hero-left">' +
       (chips ? '<div class="eyebrow">' + chips + '</div>' : '') +
       '<h2>' + esc(h.titulo || (p.nombre + (p.fase ? ' — ' + p.fase : ''))) + '</h2>' + desc +
@@ -233,9 +235,10 @@
       note(b.nota || 'Mapa interactivo: se puede desplazar y acercar. Toca un elemento para ver su nombre y detalle.') + '</div>';
   };
 
-  function section(b, last) {
+  function section(b, last, avance) {
     var f = R[b.tipo]; if (!f) return '';
-    var body = f(b); if (!body) return '';
+    /* Tecnología: los beneficios salen con íconos y el paso a paso con el celular animado (avance.js) */
+    var body = avance && b.tipo === 'tarjetas' && root.SETPAvance ? root.SETPAvance.tarjetas(b) + note(b.nota) : f(b); if (!body) return '';
     var showHead = b.tipo !== 'destacado' && (b.titulo || b.subtitulo);
     return '<section class="block" id="b-' + esc(b.id || '') + '" data-tipo="' + esc(b.tipo) + '"' + (last ? ' style="border-bottom:none"' : '') + '><div class="wrap">' +
       (showHead ? head(b, b.tipo) : '') + body + '</div></section>';
@@ -243,8 +246,9 @@
 
   /* Página completa de un proyecto */
   function page(p) {
-    var blocks = (p.bloques || []).map(function (b) { return { b: b, h: section(b, false) }; }).filter(function (x) { return x.h; });
-    if (blocks.length) blocks[blocks.length - 1].h = section(blocks[blocks.length - 1].b, true);
+    var av = p.categoria === 'tecnologia';
+    var blocks = (p.bloques || []).map(function (b) { return { b: b, h: section(b, false, av) }; }).filter(function (x) { return x.h; });
+    if (blocks.length) blocks[blocks.length - 1].h = section(blocks[blocks.length - 1].b, true, av);
     return '<div class="page proyecto" id="p-' + esc(p.id) + '" data-id="' + esc(p.id) + '">' + hero(p) + blocks.map(function (x) { return x.h; }).join('') + '</div>';
   }
 
@@ -290,6 +294,7 @@
       Array.prototype.forEach.call(pageEl.querySelectorAll('.ring[data-p]'), function (r) { r.style.setProperty('--p', r.getAttribute('data-p')); });
       Array.prototype.forEach.call(pageEl.querySelectorAll('.bar span[data-w]'), function (s) { s.style.width = s.getAttribute('data-w') + '%'; });
     }); });
+    if (root.SETPAvance) root.SETPAvance.hydrate(pageEl);
   }
 
   /* ¿La sección tiene algo que mostrar? (las vacías no se publican) */
