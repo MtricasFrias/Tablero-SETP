@@ -171,18 +171,6 @@
 
       <svg class="layer" id="fgSvg" viewBox="0 0 1440 730" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
         <ellipse class="lamp-glow" cx="524" cy="376" rx="26" ry="10" fill="#FFE08A"/>
-        <!-- ciclista por la ciclorruta -->
-        <g class="bike-ride"><g transform="translate(478 579)">
-          <g class="bike-wheel"><circle cx="0" cy="-12" r="11" fill="none" stroke="#1E2433" stroke-width="3.4"/><path d="M0 -22V-2M-10 -12H10" stroke="#8B94A8" stroke-width="1.4"/></g>
-          <g class="bike-wheel"><circle cx="44" cy="-12" r="11" fill="none" stroke="#1E2433" stroke-width="3.4"/><path d="M44 -22V-2M34 -12H54" stroke="#8B94A8" stroke-width="1.4"/></g>
-          <path d="M0 -12L14 -32H36L44 -12M14 -32L21 -10L0 -12M36 -32L21 -10" fill="none" stroke="#FFC531" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M36 -32L38 -39H44" fill="none" stroke="#1E2433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="8" y="-37" width="12" height="4" rx="2" fill="#1E2433"/>
-          <path d="M15 -40L26 -29L21 -12" fill="none" stroke="#33415C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M15 -40L27 -59" stroke="#7C3AED" stroke-width="11" stroke-linecap="round"/>
-          <path d="M28 -56L40 -40" stroke="#7C3AED" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="32" cy="-68" r="8" fill="#E2AC85"/><path d="M23 -69a9 9 0 0 1 18 0z" fill="#00A830"/>
-        </g></g>
         <ellipse class="lamp-glow" cx="1336" cy="376" rx="26" ry="10" fill="#FFE08A" style="animation-delay:-1.5s"/>
         <!-- semáforo encendido (ciclo) -->
         <circle cx="730" cy="286" r="15" fill="#FF3B30" class="tl-r"/><circle cx="730" cy="318" r="15" fill="#FFC400" class="tl-y"/><circle cx="730" cy="350" r="15" fill="#00E676" class="tl-g"/>
@@ -227,6 +215,18 @@
             <circle cy="-56" r="9" fill="#F1C7A3"/><path d="M-10 -58a10 10 0 0 1 20 0z" fill="#FFD34D"/>
             <path d="M9 -44L22 -6" stroke="#8A5A34" stroke-width="3.5" stroke-linecap="round"/><path d="M18 -6h11" stroke="#3A404F" stroke-width="5" stroke-linecap="round"/>
           </g></g></g>
+          <!-- ciclista por la ciclorruta: al final de la cuadrilla porque va más adelante (y=579) que los que caminan (y=546) -->
+          <g class="bike-ride"><g transform="translate(478 579)">
+            <g class="bike-wheel"><circle cx="0" cy="-12" r="11" fill="none" stroke="#1E2433" stroke-width="3.4"/><path d="M0 -22V-2M-10 -12H10" stroke="#8B94A8" stroke-width="1.4"/></g>
+            <g class="bike-wheel"><circle cx="44" cy="-12" r="11" fill="none" stroke="#1E2433" stroke-width="3.4"/><path d="M44 -22V-2M34 -12H54" stroke="#8B94A8" stroke-width="1.4"/></g>
+            <path d="M0 -12L14 -32H36L44 -12M14 -32L21 -10L0 -12M36 -32L21 -10" fill="none" stroke="#FFC531" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M36 -32L38 -39H44" fill="none" stroke="#1E2433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="8" y="-37" width="12" height="4" rx="2" fill="#1E2433"/>
+            <path d="M15 -40L26 -29L21 -12" fill="none" stroke="#33415C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 -40L27 -59" stroke="#7C3AED" stroke-width="11" stroke-linecap="round"/>
+            <path d="M28 -56L40 -40" stroke="#7C3AED" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="32" cy="-68" r="8" fill="#E2AC85"/><path d="M23 -69a9 9 0 0 1 18 0z" fill="#00A830"/>
+          </g></g>
         </g>
         <!-- pétalos de ocobo -->
         <use class="oco-fall" href="#sOco" x="200" y="0" width="26" height="26" style="--dur:24s;--dl:-3s"/>
