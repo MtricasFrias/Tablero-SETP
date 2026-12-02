@@ -4,6 +4,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { start, store } = require('../tools/devserver');
 
 let base, server, cookie = '';
+const N = require('../data/seed.json').proyectos.length;
 const USER = 'UsuarioDePrueba', PASS = 'ClaveDePrueba_Local1';
 const ACEPTA = { terminos: true, privacidad: true };
 
@@ -44,7 +45,7 @@ test('ingreso correcto: cookie HttpOnly + SameSite, y la sesión se reconoce', a
 });
 
 test('borrador: se crea desde la semilla, exige cabecera anti-CSRF y control de versión', async () => {
-  const d = await call('/api/admin?a=draft'); assert.equal(d.status, 200); assert.equal(d.json.datos.proyectos.length, 10); assert.equal(d.json.hayCambios, false); assert.equal(d.json.rev, 1);
+  const d = await call('/api/admin?a=draft'); assert.equal(d.status, 200); assert.equal(d.json.datos.proyectos.length, N); assert.equal(d.json.hayCambios, false); assert.equal(d.json.rev, 1);
   const datos = d.json.datos; datos.proyectos[0].nombre = 'Av. Ferrocarril (editado)';
   assert.equal((await call('/api/admin?a=draft', { method: 'PUT', csrf: false, body: { rev: 1, datos } })).status, 403);
   const ok = await call('/api/admin?a=draft', { method: 'PUT', body: { rev: 1, datos } }); assert.equal(ok.status, 200); assert.equal(ok.json.rev, 2); assert.equal(ok.json.hayCambios, true);
@@ -82,7 +83,7 @@ test('publicar, ocultar y mostrar: el público ve el cambio', async () => {
 });
 
 test('comparar: borrador frente a lo público (o a la semilla si aún no se publicó)', async () => {
-  const c = await call('/api/admin?a=compare'); assert.equal(c.status, 200); assert.equal(c.json.pub.proyectos.length, 10); assert.ok(c.json.draft.proyectos.length >= 10);
+  const c = await call('/api/admin?a=compare'); assert.equal(c.status, 200); assert.equal(c.json.pub.proyectos.length, N); assert.ok(c.json.draft.proyectos.length >= N);
   assert.equal((await call('/api/admin?a=compare', { auth: false })).status, 401);
 });
 

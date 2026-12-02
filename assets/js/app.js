@@ -10,7 +10,9 @@
     vias: { nombre: 'Vías', color: '#1D4ED8', icon: '<path d="M8.5 3h7L20 21H4z"/><path d="M12 6.5v3M12 12v3M12 17.5v2"/>' },
     semaforos: { nombre: 'Semáforos', color: '#00913A', icon: '<rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>' },
     paraderos: { nombre: 'Paraderos', color: '#D98F00', icon: '<path d="M12 21s7-6.7 7-12a7 7 0 1 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>' },
-    complementaria: { nombre: 'Infraestructura complementaria', color: '#7C3AED', icon: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5H12L9.5 9M5.5 16.5L9.5 9H15M12 16.5L15 9l3.5 7.5M15 9V6.5M13.5 6.5h3M8 9h3"/>' }
+    complementaria: { nombre: 'Infraestructura complementaria', color: '#7C3AED', icon: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5H12L9.5 9M5.5 16.5L9.5 9H15M12 16.5L15 9l3.5 7.5M15 9V6.5M13.5 6.5h3M8 9h3"/>' },
+    tecnologia: { nombre: 'Tecnología', color: '#BE185D', icon: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7c-1.8 0-3 1.3-3 3 0 2.3 3 5 3 5s3-2.7 3-5c0-1.7-1.2-3-3-3z"/><path d="M10.5 19h3"/>' },
+    patiotalleres: { nombre: 'Patiotalleres', color: '#0F766E', icon: '<path d="M3 21V10l6-4v4l6-4v4l6-4v15z"/><path d="M8 21v-6h8v6"/>' }
   };
   var svg = function (p) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
   var preview = new URLSearchParams(location.search).get('vista') === 'borrador';

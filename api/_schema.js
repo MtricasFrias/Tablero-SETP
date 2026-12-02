@@ -1,7 +1,7 @@
 /* Validación y limpieza de los datos del tablero (el servidor es la autoridad: nada llega al público sin pasar por aquí). */
 'use strict';
 
-const CATEGORIAS = ['vias', 'semaforos', 'paraderos', 'complementaria'];
+const CATEGORIAS = ['vias', 'semaforos', 'paraderos', 'complementaria', 'tecnologia', 'patiotalleres'];
 const TIPOS = ['kpis', 'progreso', 'datos', 'mapa', 'torta', 'cronograma', 'cifras', 'texto', 'tarjetas', 'destacado', 'galeria', 'documentos'];
 const COLORES = ['marino', 'azul', 'ambar', 'verde', 'pino', 'gris'];
 const PLANTILLAS = ['alcance', 'avance', 'destacado', 'especial', 'mapa', 'ambiental', 'recursos', 'torta', 'contrato', 'cronograma', 'social', 'fotos', 'docs', 'texto'];

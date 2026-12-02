@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tablero de seguimiento de proyectos — SETP Ibagué</title>
-<meta name="description" content="Seguimiento público a los proyectos del Sistema Estratégico de Transporte Público de Ibagué (SETP): vías, semaforización, paraderos e infraestructura complementaria.">
+<meta name="description" content="Seguimiento público a los proyectos del Sistema Estratégico de Transporte Público de Ibagué (SETP): vías, semaforización, paraderos, infraestructura complementaria, tecnología y patiotalleres.">
 <meta name="theme-color" content="#0A1F5C">
 <meta property="og:title" content="Tablero de seguimiento de proyectos — SETP Ibagué">
 <meta property="og:description" content="Estado, avance, ubicación y recursos de los proyectos del SETP Ibagué.">
@@ -54,7 +54,7 @@
   <div class="scene-copy">
     <div class="kicker">Recorrido por el SETP · TransMusical te mueve</div>
     <h2>Moviendo a Ibagué, proyecto a proyecto</h2>
-    <p>Toca el paradero, el semáforo, la vía o la ciclorruta para acercarte a cada proyecto.</p>
+    <p>Toca el paradero, el semáforo, la vía, la ciclorruta, el patiotaller o la valla del celular para acercarte a cada proyecto.</p>
   </div>
   <div class="scene" id="scene">
     <!-- Cielo (CSS, sin repintado) -->
@@ -104,6 +104,39 @@
         <path filter="url(#fB3)" fill="#A8D5B5" opacity=".7" d="M-40 500V436L100 404 200 442 330 408 450 452 580 424 700 462 830 428 960 466 1090 432 1220 470 1330 442 1480 462V500Z"/>
         <g id="skyline" filter="url(#fB2)"></g>
         <rect class="haze" y="360" width="1440" height="200" fill="url(#hazeG)"/>
+        <!-- TECNOLOGÍA: valla con el celular y la ruta (rutas del transporte público en Google Maps). Va detrás del ocobo: el árbol tapa el poste -->
+        <rect x="531" y="318" width="12" height="182" fill="#6B7590"/>
+        <g id="vallaRutas" transform="translate(437 226)">
+          <rect width="200" height="96" rx="10" fill="#fff" stroke="#BE185D" stroke-width="4"/>
+          <rect x="14" y="9" width="48" height="78" rx="9" fill="#1E2433"/><rect x="18" y="16" width="40" height="63" rx="3" fill="#E3F1DA"/><rect x="33" y="11" width="10" height="2.4" rx="1.2" fill="#4A5266"/>
+          <path d="M18 33H58M18 60H58M29 16V79M47 16V79" stroke="#fff" stroke-width="3"/>
+          <path d="M25 72L29 60H47V38" fill="none" stroke="#BE185D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="31" y="55.5" width="12" height="9" rx="2.5" fill="#F26A1B"/><circle cx="25" cy="72" r="3.4" fill="#fff" stroke="#BE185D" stroke-width="2"/>
+          <path d="M47 20c-4.4 0-7.5 3.2-7.5 7.3 0 5.3 7.5 11.4 7.5 11.4s7.5-6.1 7.5-11.4c0-4.1-3.1-7.3-7.5-7.3z" fill="#BE185D"/><circle cx="47" cy="27.3" r="2.6" fill="#fff"/>
+          <rect x="74" y="13" width="40" height="24" rx="8" fill="#F26A1B"/><rect x="82" y="17" width="24" height="14" rx="3" fill="#fff"/><rect x="84.5" y="19.5" width="19" height="5" rx="1.5" fill="#2B3A55"/><circle cx="87" cy="32" r="2.2" fill="#1E2433"/><circle cx="101" cy="32" r="2.2" fill="#1E2433"/>
+          <rect x="122" y="15" width="64" height="10" rx="5" fill="#2B3A55"/><rect x="122" y="29" width="44" height="6" rx="3" fill="#B8C0D0"/>
+          <path d="M94 42v12" stroke="#9AA3B8" stroke-width="3.5" stroke-dasharray=".5 6" stroke-linecap="round"/>
+          <path d="M94 58c-5 0-8.5 3.6-8.5 8.2 0 6 8.5 12.8 8.5 12.8s8.5-6.8 8.5-12.8c0-4.6-3.5-8.2-8.5-8.2z" fill="#BE185D"/><circle cx="94" cy="66.2" r="3" fill="#fff"/>
+          <rect x="122" y="60" width="56" height="10" rx="5" fill="#2B3A55"/><rect x="122" y="74" width="36" height="6" rx="3" fill="#B8C0D0"/>
+        </g>
+        <!-- PATIOTALLERES: nave de mantenimiento con techo solar y un bus del SETP en la puerta (detrás del andén) -->
+        <g transform="translate(986 498)">
+          <ellipse cx="150" cy="1" rx="164" ry="6" fill="rgba(10,31,92,.14)" filter="url(#fB1)"/>
+          <path d="M-4 -110L34 -134V-110L72 -134V-110L110 -134V-110L148 -134V-110L186 -134V-110L224 -134V-110L262 -134V-110L300 -134V-110H304V-106H-4Z" fill="#35538A"/>
+          <path d="M34 -132V-111M72 -132V-111M110 -132V-111M148 -132V-111M186 -132V-111M224 -132V-111M262 -132V-111M300 -132V-111" stroke="#CFE6FF" stroke-width="3"/>
+          <path d="M6 -115L28 -128M44 -115L66 -128M82 -115L104 -128M120 -115L142 -128M158 -115L180 -128M196 -115L218 -128M234 -115L256 -128M272 -115L294 -128" stroke="#5B7DBA" stroke-width="1.6"/>
+          <rect y="-108" width="300" height="108" fill="#EEF1F7" stroke="#C5CCDB" stroke-width="2"/>
+          <g id="patioRotulo"><rect y="-104" width="300" height="22" fill="#0F766E"/><text x="150" y="-88" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" letter-spacing="2" font-family="Segoe UI,Arial,sans-serif">PATIOTALLER · SETP</text></g>
+          <g fill="#2B3142"><rect x="18" y="-74" width="70" height="72" rx="3"/><rect x="115" y="-74" width="70" height="72" rx="3"/><rect x="212" y="-74" width="70" height="72" rx="3"/></g>
+          <rect x="21" y="-71" width="64" height="69" fill="#C9D0DE"/><path d="M21 -62H85M21 -53H85M21 -44H85M21 -35H85M21 -26H85M21 -17H85M21 -8H85" stroke="#AEB7C9" stroke-width="2"/>
+          <rect x="118" y="-71" width="64" height="30" fill="#C9D0DE"/><path d="M118 -62H182M118 -53H182" stroke="#AEB7C9" stroke-width="2"/>
+          <g transform="translate(247 -2)">
+            <rect x="-28" y="-64" width="56" height="64" rx="9" fill="#F26A1B"/><path d="M-28 -22H28V-6a6 6 0 0 1-6 6H-22a6 6 0 0 1-6-6Z" fill="#D9540F"/><rect x="-28" y="-26" width="56" height="4" fill="#fff"/>
+            <rect x="-23" y="-56" width="46" height="26" rx="4" fill="#2B3A55"/><rect x="-16" y="-62" width="32" height="4.5" rx="2" fill="#FFC531"/>
+            <circle cx="-19" cy="-12" r="3.6" fill="#FFE08A"/><circle cx="19" cy="-12" r="3.6" fill="#FFE08A"/>
+          </g>
+          <rect y="-6" width="300" height="6" fill="#0F766E" opacity=".85"/>
+        </g>
         <g filter="url(#fB1)">
           <g transform="translate(70 548)"><rect x="-7" y="-96" width="14" height="96" fill="#8A5A34"/><circle cx="0" cy="-150" r="56" fill="#F6C9DA"/><circle cx="-40" cy="-128" r="38" fill="#F2A9C4"/><circle cx="42" cy="-130" r="40" fill="#F2A9C4"/><circle cx="6" cy="-192" r="36" fill="#FADCE8"/></g>
           <g transform="translate(560 548)"><rect x="-7" y="-96" width="14" height="96" fill="#8A5A34"/><circle cx="0" cy="-150" r="56" fill="#F6C9DA"/><circle cx="-40" cy="-128" r="38" fill="#F2A9C4"/><circle cx="42" cy="-130" r="40" fill="#F2A9C4"/><circle cx="6" cy="-192" r="36" fill="#FADCE8"/></g>
@@ -261,6 +294,12 @@
           <rect x="10" y="-44" width="15" height="11" rx="2" fill="#1E2433"/><rect x="12" y="-42" width="11" height="7" rx="1" fill="#6EC1FF"/>
         </g>
         <use href="#sCone" x="736" y="594" width="28" height="46"/><use href="#sCone" x="908" y="594" width="28" height="46"/>
+        <!-- de noche: la valla de rutas encendida y luz en el patiotaller -->
+        <rect x="425" y="214" width="224" height="120" rx="22" fill="#FFD3E6" opacity=".32" filter="url(#fB3)"/>
+        <use href="#vallaRutas"/>
+        <use href="#patioRotulo" transform="translate(986 498)" opacity=".9"/>
+        <rect x="1198" y="424" width="70" height="72" fill="#FFE9A6" opacity=".22" filter="url(#fB2)"/>
+        <circle cx="1214" cy="484" r="9" fill="#FFF3C0" opacity=".75" filter="url(#fB2)"/><circle cx="1252" cy="484" r="9" fill="#FFF3C0" opacity=".75" filter="url(#fB2)"/>
       </svg>
 
       <!-- BUS: capa propia por encima de la noche estática (camión, conos) para que siempre pase por delante -->
@@ -316,11 +355,11 @@
       <span class="spot-ring"></span><span class="spot-ring r2"></span>
       <span class="spot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.7 7-12a7 7 0 1 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Paraderos <small>· 3 proyectos</small></span>
     </button>
-    <button type="button" class="spot" data-cat="semaforos" style="--spc:#00913A;left:47.9%;top:34.2%;width:14.6%;height:41.9%" aria-label="Semáforos: 3 proyectos. Toca para acercarte.">
+    <button type="button" class="spot" data-cat="semaforos" style="--spc:#00913A;--tl:80%;left:47.9%;top:34.2%;width:14.6%;height:41.9%" aria-label="Semáforos: 3 proyectos. Toca para acercarte.">
       <span class="spot-ring"></span><span class="spot-ring r2"></span>
       <span class="spot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>Semáforos <small>· 3 proyectos</small></span>
     </button>
-    <button type="button" class="spot" data-cat="vias" style="--spc:#1D4ED8;left:64.9%;top:71.2%;width:27.4%;height:18.5%" aria-label="Vías: 4 proyectos. Toca para acercarte.">
+    <button type="button" class="spot" data-cat="vias" style="--spc:#1D4ED8;--tl:30%;left:64.9%;top:71.2%;width:27.4%;height:18.5%" aria-label="Vías: 4 proyectos. Toca para acercarte.">
       <span class="spot-ring"></span><span class="spot-ring r2"></span>
       <span class="spot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3h7L20 21H4z"/><path d="M12 6.5v3M12 12v3M12 17.5v2"/></svg>Vías <small>· 4 proyectos</small></span>
     </button>
@@ -328,12 +367,22 @@
       <span class="spot-ring"></span><span class="spot-ring r2"></span>
       <span class="spot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5H12L9.5 9M5.5 16.5L9.5 9H15M12 16.5L15 9l3.5 7.5M15 9V6.5M13.5 6.5h3M8 9h3"/></svg>Infraestructura complementaria <small>· 1 proyecto</small></span>
     </button>
+    <button type="button" class="spot" data-cat="tecnologia" style="--spc:#BE185D;--tl:20%;left:29.9%;top:30.1%;width:14.7%;height:15.1%" aria-label="Tecnología: 1 proyecto. Toca para acercarte.">
+      <span class="spot-ring"></span><span class="spot-ring r2"></span>
+      <span class="spot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7c-1.8 0-3 1.3-3 3 0 2.3 3 5 3 5s3-2.7 3-5c0-1.7-1.2-3-3-3z"/><path d="M10.5 19h3"/></svg>Tecnología <small>· 1 proyecto</small></span>
+    </button>
+    <button type="button" class="spot" data-cat="patiotalleres" style="--spc:#0F766E;left:68.1%;top:48.6%;width:21.5%;height:19.6%" aria-label="Patiotalleres: 1 proyecto. Toca para acercarte.">
+      <span class="spot-ring"></span><span class="spot-ring r2"></span>
+      <span class="spot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l6-4v4l6-4v4l6-4v15z"/><path d="M8 21v-6h8v6"/></svg>Patiotalleres <small>· 1 proyecto</small></span>
+    </button>
   </div>
   <div class="cat-bar" id="catBar">
     <button type="button" class="cat-btn" data-cat="paraderos" style="--spc:#D98F00" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.7 7-12a7 7 0 1 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Paraderos<small>3 proyectos</small></button>
     <button type="button" class="cat-btn" data-cat="semaforos" style="--spc:#00913A" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>Semáforos<small>3 proyectos</small></button>
     <button type="button" class="cat-btn" data-cat="vias" style="--spc:#1D4ED8" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3h7L20 21H4z"/><path d="M12 6.5v3M12 12v3M12 17.5v2"/></svg>Vías<small>4 proyectos</small></button>
     <button type="button" class="cat-btn" data-cat="complementaria" style="--spc:#7C3AED" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5H12L9.5 9M5.5 16.5L9.5 9H15M12 16.5L15 9l3.5 7.5M15 9V6.5M13.5 6.5h3M8 9h3"/></svg>Infraestructura complementaria<small>1 proyecto</small></button>
+    <button type="button" class="cat-btn" data-cat="tecnologia" style="--spc:#BE185D" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7c-1.8 0-3 1.3-3 3 0 2.3 3 5 3 5s3-2.7 3-5c0-1.7-1.2-3-3-3z"/><path d="M10.5 19h3"/></svg>Tecnología<small>1 proyecto</small></button>
+    <button type="button" class="cat-btn" data-cat="patiotalleres" style="--spc:#0F766E" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l6-4v4l6-4v4l6-4v15z"/><path d="M8 21v-6h8v6"/></svg>Patiotalleres<small>1 proyecto</small></button>
   </div>
   <div class="pane" id="pane" data-side="right" aria-live="polite">
     <div class="pane-cap"><h3 id="paneT"></h3><p id="paneS"></p></div>
@@ -366,6 +415,8 @@
       <button type="button" data-go="semaforos" style="--spc:#00913A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>Semáforos</button>
       <button type="button" data-go="paraderos" style="--spc:#D98F00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.7 7-12a7 7 0 1 0-14 0c0 5.3 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Paraderos</button>
       <button type="button" data-go="complementaria" style="--spc:#7C3AED"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5H12L9.5 9M5.5 16.5L9.5 9H15M12 16.5L15 9l3.5 7.5M15 9V6.5M13.5 6.5h3M8 9h3"/></svg>Infraestructura complementaria</button>
+      <button type="button" data-go="tecnologia" style="--spc:#BE185D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7c-1.8 0-3 1.3-3 3 0 2.3 3 5 3 5s3-2.7 3-5c0-1.7-1.2-3-3-3z"/><path d="M10.5 19h3"/></svg>Tecnología</button>
+      <button type="button" data-go="patiotalleres" style="--spc:#0F766E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l6-4v4l6-4v4l6-4v15z"/><path d="M8 21v-6h8v6"/></svg>Patiotalleres</button>
     </nav>
     <nav class="foot-legal" aria-label="Información legal">
       <a href="terminos.html">Términos y condiciones</a>

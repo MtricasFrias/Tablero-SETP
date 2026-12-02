@@ -11,7 +11,7 @@
   var TITULO = T('titulo', 'Título de la sección', { req: true, max: 160, ayuda: 'Es el encabezado grande de la sección.', ej: 'Recursos financieros' });
   var SUBT = T('subtitulo', 'Subtítulo (opcional)', { max: 220, ayuda: 'Una línea pequeña debajo del título.', ej: 'Inversión · distribución del presupuesto' });
 
-  var ESTADOS = ['Por incluir', 'En planificación', 'En estructuración', 'En etapa precontractual', 'En proceso de licitación', 'En obra', 'Terminado', 'En liquidación', 'Finalizado'];
+  var ESTADOS = ['Por incluir', 'En planificación', 'En estructuración', 'En etapa precontractual', 'En proceso de licitación', 'En obra', 'Terminado', 'En liquidación', 'Finalizado', 'En funcionamiento'];
 
   var TIPOS = {
     kpis: { nombre: 'Cifras destacadas', icono: '🔢', corto: 'Tarjetas con un número grande', desc: 'Tarjetas con una cifra grande y una explicación corta. Sirven para cantidades, valores y datos clave.',
@@ -141,5 +141,6 @@
 
   window.SCHEMAS = { TIPOS: TIPOS, PRESETS: PRESETS, PROYECTO: PROYECTO, PORTADA: PORTADA, ESTADOS: ESTADOS, GESTIONES: GESTIONES, indicadoresStd: indicadoresStd, ESTANDAR: ESTANDAR, ORDEN: ORDEN, plantillaDe: plantillaDe, posicion: posicion, ordenar: ordenar, faltan: faltan, desdePreset: desdePreset,
     CATEGORIAS: [{ id: 'vias', nombre: 'Vías', icono: '🛣️', ayuda: 'Rehabilitación de la malla vial' }, { id: 'semaforos', nombre: 'Semáforos', icono: '🚦', ayuda: 'Modernización de la red semafórica' }, { id: 'paraderos', nombre: 'Paraderos', icono: '🚏', ayuda: 'Suministro e instalación de paraderos' },
-      { id: 'complementaria', nombre: 'Infraestructura complementaria', icono: '🚲', ayuda: 'Cicloinfraestructura y adecuación de andenes' }] };
+      { id: 'complementaria', nombre: 'Infraestructura complementaria', icono: '🚲', ayuda: 'Cicloinfraestructura y adecuación de andenes' },
+      { id: 'tecnologia', nombre: 'Tecnología', icono: '📱', ayuda: 'Información al usuario, recaudo y control de flota' }, { id: 'patiotalleres', nombre: 'Patiotalleres', icono: '🚌', ayuda: 'Predios y patios para guardar, mantener y despachar la flota' }] };
 })();

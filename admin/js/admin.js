@@ -170,6 +170,7 @@
     var meta = S.pubMeta;
     var dl = h('dl', { class: 'resumen' }, h('dt', { text: 'Visibles en el sitio' }), h('dd', { text: vis.length + ' de ' + ps.length }), h('dt', { text: 'Vías' }), h('dd', { text: String(cuenta('vias')) }), h('dt', { text: 'Semáforos' }), h('dd', { text: String(cuenta('semaforos')) }), h('dt', { text: 'Paraderos' }), h('dd', { text: String(cuenta('paraderos')) }),
       h('dt', { text: 'Infraestructura complementaria' }), h('dd', { text: String(cuenta('complementaria')) }),
+      h('dt', { text: 'Tecnología' }), h('dd', { text: String(cuenta('tecnologia')) }), h('dt', { text: 'Patiotalleres' }), h('dd', { text: String(cuenta('patiotalleres')) }),
       h('dt', { text: 'Última publicación' }), h('dd', { text: meta && meta.ts ? fecha(meta.ts) + (meta.by ? ' · ' + meta.by : '') : 'Aún no se ha publicado' }));
     S.main.appendChild(h('div', { class: 'grid2' }, h('section', { class: 'card' }, cardH('publicar', 'Lo que sigue', 'Cambios y tareas'), lista), h('section', { class: 'card' }, cardH('proyectos', 'Resumen', 'Estado del tablero'), dl)));
     S.main.appendChild(h('section', { class: 'card' }, cardH('ayuda', 'Cómo se trabaja aquí', 'Siempre en este orden'),
@@ -234,7 +235,7 @@
         card.appendChild(cardH('proyectos', '¿Qué proyecto es?', 'Nombre, tipo y estado'));
         card.appendChild(Fields.form(SCHEMAS.PROYECTO.filter(function (f) { return f.k !== 'pestana'; }), w.d, function () {}, { mapHosts: [] }));
         card.appendChild(h('div', { class: 'fin' }, h('span'), btn('chevron', 'Siguiente', 'pri', function () {
-          if (!w.d.nombre.trim()) return toast('Escribe el nombre del proyecto.', 'err'); if (!w.d.categoria) return toast('Elige el tipo de proyecto: vía, semáforo, paradero o infraestructura complementaria.', 'err');
+          if (!w.d.nombre.trim()) return toast('Escribe el nombre del proyecto.', 'err'); if (!w.d.categoria) return toast('Elige el tipo de proyecto: vía, semáforo, paradero, infraestructura complementaria, tecnología o patiotaller.', 'err');
           w.paso = 2; pintar(); window.scrollTo(0, 0); })));
       } else if (w.paso === 2) {
         card.appendChild(cardH('portapapeles', '¿Qué información tienes hoy?', 'La lista de compras'));

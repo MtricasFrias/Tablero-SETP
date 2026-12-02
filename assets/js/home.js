@@ -1,4 +1,4 @@
-/* Escena de entrada: la calle del SETP (paradero · semáforo · vía · ciclorruta), cámara que se acerca, día/noche y transición al proyecto.
+/* Escena de entrada: la calle del SETP (paradero · semáforo · vía · ciclorruta · valla de rutas · patiotaller), cámara que se acerca, día/noche y transición al proyecto.
    Generado desde el original con tools/mkhome.js y adaptado al motor de datos (SETP.projects / SETP.open). */
 /* ==== INICIO: la calle del SETP. Paradero / semáforo / vía → cámara que se acerca → letreros de proyectos. Modo día / noche ==== */
 /* Logos institucionales: se les quita el fondo blanco (solo el que toca los bordes, el blanco interno se conserva) y se recorta el margen,
@@ -51,7 +51,9 @@
     vias:svgA+'<path d="M23 8h18l17 48H6z"/><path d="M32 15v7M32 30v9M32 47v7"/></svg>',
     semaforos:svgA+'<rect x="19" y="5" width="26" height="54" rx="10"/><circle cx="32" cy="19" r="4.5" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="4.5" fill="currentColor" stroke="none"/><circle cx="32" cy="45" r="4.5" fill="currentColor" stroke="none"/></svg>',
     paraderos:svgA+'<path d="M32 59S51 40 51 25a19 19 0 1 0-38 0c0 15 19 34 19 34z"/><circle cx="32" cy="25" r="7"/></svg>',
-    complementaria:svgA+'<circle cx="15" cy="44" r="9"/><circle cx="49" cy="44" r="9"/><path d="M15 44h17l-7-20M15 44l10-20h15M32 44l8-20 9 20M40 24v-7M36 17h8M21 24h8"/></svg>'
+    complementaria:svgA+'<circle cx="15" cy="44" r="9"/><circle cx="49" cy="44" r="9"/><path d="M15 44h17l-7-20M15 44l10-20h15M32 44l8-20 9 20M40 24v-7M36 17h8M21 24h8"/></svg>',
+    tecnologia:svgA+'<rect x="19" y="5" width="26" height="54" rx="6"/><path d="M32 17c-4.4 0-7.5 3.3-7.5 7.5 0 5.8 7.5 12.5 7.5 12.5s7.5-6.7 7.5-12.5c0-4.2-3.1-7.5-7.5-7.5z"/><path d="M28 51h8"/></svg>',
+    patiotalleres:svgA+'<path d="M7 57V27l16-11v11l16-11v11l18-11v41z"/><path d="M21 57V41h22v16"/></svg>'
   };
   const ST={ /* ícono por estado del proyecto */
     'Terminado':svgA+'<circle cx="32" cy="32" r="24"/><path d="M20 33l8 8 17-19"/></svg>',
@@ -62,7 +64,8 @@
     'Por incluir':svgA+'<rect x="14" y="28" width="36" height="28" rx="6"/><path d="M22 28v-7a10 10 0 0 1 20 0v7"/></svg>',
     'En planificación':svgA+'<circle cx="32" cy="32" r="24"/><path d="M42 22l-6 14-14 6 6-14z"/></svg>',
     'En etapa precontractual':svgA+'<path d="M16 7h22l10 10v40H16z"/><path d="M38 7v10h10M23 30h18M23 39h18M23 48h10"/></svg>',
-    'En proceso de licitación':svgA+'<path d="M36 7H14v50h18M36 7l10 10v12M36 7v10h10"/><circle cx="44" cy="44" r="8"/><path d="M50 50l6 6"/></svg>'
+    'En proceso de licitación':svgA+'<path d="M36 7H14v50h18M36 7l10 10v12M36 7v10h10"/><circle cx="44" cy="44" r="8"/><path d="M50 50l6 6"/></svg>',
+    'En funcionamiento':svgA+'<circle cx="32" cy="32" r="24"/><path d="M27 21l15 11-15 11z"/></svg>'
   };
   /* Cámara: cada categoría enfoca su elemento de la escena. Valores en unidades del dibujo (1440×730); page:null = proyecto "apagado" */
   /* Cámara: cada categoría enfoca su elemento de la escena (unidades del dibujo 1440×730). Los proyectos de cada una vienen de los datos (SETP.projects). */
@@ -70,7 +73,9 @@
     vias:{name:'Vías',sub:'Rehabilitación de la malla vial',pc:'#1D4ED8',side:'left',cam:{tx:-864,ty:-468,k:1.6}},
     semaforos:{name:'Semáforos',sub:'Modernización de la red semafórica',pc:'#00913A',side:'right',cam:{tx:-1000,ty:-470,k:2}},
     paraderos:{name:'Paraderos',sub:'Suministro e instalación de paraderos',pc:'#D98F00',side:'right',cam:{tx:-210,ty:-524,k:2.1}},
-    complementaria:{name:'Infraestructura complementaria',sub:'Cicloinfraestructura y adecuación de andenes',pc:'#7C3AED',side:'right',cam:{tx:-810,ty:-628,k:2}}
+    complementaria:{name:'Infraestructura complementaria',sub:'Cicloinfraestructura y adecuación de andenes',pc:'#7C3AED',side:'right',cam:{tx:-810,ty:-628,k:2}},
+    tecnologia:{name:'Tecnología',sub:'Información al usuario: rutas del transporte público en Google Maps',pc:'#BE185D',side:'right',cam:{tx:-696,ty:-245,k:2.1}},
+    patiotalleres:{name:'Patiotalleres',sub:'Predios para guardar, mantener y despachar la flota',pc:'#0F766E',side:'left',cam:{tx:-1043,ty:-374,k:1.8}}
   };
   let cur='',busy=false,zoomT=0;
   /* La cámara es una transformación CSS del contenedor (compuesta por GPU): unidades del dibujo → píxeles */
@@ -87,7 +92,7 @@
         const bw=38+rnd()*52, bh=60+rnd()*150, y=500-bh;
         b+='<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+bw.toFixed(0)+'" height="'+bh.toFixed(0)+'" rx="3"/>';
         for(let wy=y+12; wy<486; wy+=17) for(let wx=x+8; wx<x+bw-10; wx+=13) if(rnd()<.3){
-          const r='<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="6" height="8" rx="1"/>'; w+=r; l+=r;
+          const r='<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="6" height="8" rx="1"/>'; w+=r; if(!(wx>976&&wx<1292&&wy>356)) l+=r; /* de noche no se prenden ventanas encima del patiotaller */
         }
         x+=bw+rnd()*8;
       }

@@ -7,7 +7,7 @@
   var me = document.currentScript && document.currentScript.src;
   var url = function (p) { return me ? new URL('../../' + p, me).href : p; };
 
-  var CAT = { vias: ['Vías', '#1D4ED8'], semaforos: ['Semáforos', '#00913A'], paraderos: ['Paraderos', '#D98F00'], complementaria: ['Infraestructura complementaria', '#7C3AED'] };
+  var CAT = { vias: ['Vías', '#1D4ED8'], semaforos: ['Semáforos', '#00913A'], paraderos: ['Paraderos', '#D98F00'], complementaria: ['Infraestructura complementaria', '#7C3AED'], tecnologia: ['Tecnología', '#BE185D'], patiotalleres: ['Patiotalleres', '#0F766E'] };
   var C = { navy: '#0A1F5C', ink: '#0B1220', muted: '#5A6785', line: '#E2E8F0', soft: '#F4F6FB', royal: '#1D4ED8', green: '#00A830', gold: '#F0A800', pending: '#94A3B8' };
   var TONO = { oscuro: [C.navy, '#fff'], azul: ['#E3EAFB', C.royal], verde: ['#E3F6E9', '#0F7A35'], ambar: ['#FFF3D6', '#8A5A00'], gris: ['#EEF1F6', C.muted] };
   var FASE = { hecho: [C.green, 'Hecho'], 'en curso': [C.royal, 'En curso'], pendiente: [C.pending, 'Pendiente'] };
