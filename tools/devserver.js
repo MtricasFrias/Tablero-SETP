@@ -9,6 +9,8 @@ process.env.UPSTASH_REDIS_REST_TOKEN = 'mock';
 process.env.ADMIN_USER = process.env.ADMIN_USER || 'UsuarioDePrueba';
 process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'ClaveDePrueba_Local1';
 process.env.SETP_PBKDF2_ITER = process.env.SETP_PBKDF2_ITER || '2000';
+process.env.SMTP_USER = process.env.SMTP_USER || 'tablero.pruebas@example.com';
+process.env.SMTP_PASS = process.env.SMTP_PASS || 'clave-de-prueba';
 
 /* ---- Redis simulado (subconjunto usado por la API) ---- */
 const store = new Map(), exp = new Map();
@@ -37,6 +39,10 @@ global.fetch = async (url, opts) => {
   } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 400 }); }
 };
 
+/* ---- correo simulado: nada sale a internet; cada mensaje del respaldo queda en outbox ---- */
+const outbox = [];
+require(path.join(root, 'api', 'respaldo.js')).smtp = async o => { outbox.push(o); };
+
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.pdf': 'application/pdf' };
 
 function start(port) {
@@ -53,5 +59,5 @@ function start(port) {
   });
   return new Promise(r => server.listen(port, () => r(server)));
 }
-module.exports = { start, store };
+module.exports = { start, store, outbox };
 if (require.main === module) start(parseInt(process.argv[2], 10) || 8770).then(s => console.log('SETP dev en http://localhost:' + s.address().port));

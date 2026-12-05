@@ -30,6 +30,7 @@ async function marcas(lista) {
 const sinMarcas = () => ev(`document.querySelectorAll('.mk').forEach(e=>e.remove())`);
 async function shot(name, o) {
   o = o || {}; let clip;
+  await ev(`(()=>{const a=document.activeElement; if(a && a.blur && !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) a.blur();})()`);   /* sin el recuadro de foco */
   await ev(`(()=>{const t=document.querySelector('.toasts'); if(t) t.style.display='none'; const b=document.querySelector('.tabs'); if(b) b.style.position=${JSON.stringify(o.sel ? 'static' : '')};})()`);
   if (o.sel) { const r = await ev(`(()=>{const e=document.querySelector(${JSON.stringify(o.sel)}); if(!e) return null; e.scrollIntoView({block:${JSON.stringify(o.align || 'start')}}); const b=e.getBoundingClientRect(); return {x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height};})()`); if (!r) throw new Error('sin ' + o.sel); await sleep(300); const p = o.pad === undefined ? 14 : o.pad; clip = { x: Math.max(0, r.x - p), y: Math.max(0, r.y - p), width: r.w + 2 * p, height: Math.min(r.h, o.max || 1400) + 2 * p, scale: 1 }; }
   const r = await cdp('Page.captureScreenshot', Object.assign({ format: 'jpeg', quality: 86, captureBeyondViewport: !!clip }, clip ? { clip } : {}));
@@ -69,6 +70,9 @@ const scrollTo = async sel => { await ev(`document.querySelector(${JSON.stringif
     await marcas([['#lg-usuario', 1, 'tl'], ['#lg-clave', 2, 'tl'], ['.consent', 3, 'tl'], ['.login-card .btn.pri', 4, 'tl']]);
     await shot('a01-ingreso'); await sinMarcas();
     await fill('#lg-usuario', USER); await fill('#lg-clave', PASS); await click('#lg-t'); await click('#lg-p'); await click('.login-card .btn.pri'); await waitFor('.grid2', 8000); await sleep(800);
+    /* nombre de ejemplo: se ve arriba a la derecha y en el registro de cambios */
+    await ev(`fetch('/api/admin?a=usuario',{method:'POST',headers:{'content-type':'application/json','x-setp':'1'},body:JSON.stringify({accion:'editar',usuario:${JSON.stringify(USER)},nombre:'Ingeniero de Operativa (ejemplo)',area:'Dirección Operativa',rol:'admin',activo:true})}).then(r=>r.status)`);
+    await go(BASE + '/admin/', 1500); await waitFor('.grid2', 8000);
     await marcas([['.tabs-in', 1, 'tl'], ['.tabs-in .btn.oro', 2, 'tl'], ['.grid2', 3, 'tl']]); await shot('a02-inicio'); await sinMarcas();
 
     await go(BASE + '/admin/#/proyectos', 1800);
@@ -134,6 +138,20 @@ const scrollTo = async sel => { await ev(`document.querySelector(${JSON.stringif
     await ev(`(()=>{const m=document.querySelector('.modal .campo input'); m.value='Agregué el proyecto de ejemplo'; m.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     await ev(`document.querySelector('.modal-acts .btn.oro') && document.querySelector('.modal-acts .btn.oro').click()`); await sleep(2500);
     await go(BASE + '/admin/#/historial', 2000); await marcas([['.proy .btn', 1, 'tl']]); await shot('a17-versiones', { sel: '#vista', pad: 10, max: 800 }); await sinMarcas();
+    await ev(`(()=>{const c=[...document.querySelectorAll('section.card')].find(x=>x.textContent.includes('Respaldo semanal por correo')); c.id='cap-resp';})()`); await waitFor('#rs-dest');
+    await marcas([['#rs-dest', 1, 'tl'], ['#cap-resp label.check span', 2, 'tr'], ['#rs-para', 3, 'tl']]); await shot('a27-respaldo-correo', { sel: '#cap-resp', pad: 10 }); await sinMarcas();
+
+    /* usuarios y registro de cambios (la pestaña Usuarios solo la ven los administradores) */
+    await go(BASE + '/admin/#/usuarios', 1500);
+    await clickText('.pagehead button', 'Crear usuario'); await waitFor('.modal input[type=text]');
+    await ev(`(()=>{const i=document.querySelectorAll('.modal input[type=text]'); ['Persona de Planeación (ejemplo)','Dirección de Planeación','planeacion.ejemplo'].forEach((v,k)=>{i[k].value=v; i[k].dispatchEvent(new Event('input',{bubbles:true}));});})()`);
+    await shot('a24-crear-usuario');
+    await clickText('.modal-acts button', 'Crear usuario'); await waitFor('pre.cred'); await sleep(400);
+    await ev(`(()=>{const p=document.querySelector('pre.cred'); p.textContent=p.textContent.replace(location.origin, 'https://tablero-setp.vercel.app');})()`); await shot('a25-datos-usuario');
+    await clickText('.modal-acts button', 'Listo'); await sleep(600);
+    await marcas([['.pagehead .btn', 1, 'tl'], ['.grupo-p .proy + .proy .chip.oro', 2, 'tr'], ['.grupo-p .proy + .proy .proy-a', 3, 'tl']]); await shot('a23-usuarios', { sel: '#vista', pad: 10, max: 900 }); await sinMarcas();
+    await go(BASE + '/admin/#/registro', 1800);
+    await marcas([['.reg-filtros', 1, 'tl'], ['.pagehead .btn', 2, 'tl'], ['.reg-det[open] ul', 3, 'tl']]); await shot('a26-registro', { sel: '#vista', pad: 10, max: 1000 }); await sinMarcas();
     await go(BASE + '/admin/#/proyectos', 2200); await shot('a18-proyectos-despues');
     await go(BASE + '/admin/#/ayuda', 1000); await shot('a19-ayuda', { sel: '#vista', pad: 10, max: 900 });
     await click('.cuenta .btn'); await sleep(700); await shot('a20-cambiar-clave');

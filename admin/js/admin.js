@@ -1,8 +1,11 @@
-/* Panel de administración del Tablero SETP: ingreso, inicio, proyectos, asistente de proyecto nuevo, editor con vista previa, publicación, versiones y ayuda. */
+/* Panel de administración del Tablero SETP: ingreso, inicio, proyectos, asistente de proyecto nuevo, editor con vista previa, publicación, versiones,
+   registro de cambios, usuarios (administradores), respaldo por correo y ayuda. */
 (function () {
   'use strict';
   var h = UI.h, toast = UI.toast, app = document.getElementById('app'), clone = Fields.clone, I = Ico.el;
-  var S = { user: null, datos: null, rev: 0, hayCambios: false, dirty: false, saving: false, timer: null, estadoGuardado: 'ok', conf: null, main: null, barra: null, pubMeta: null };
+  var S = { user: null, nombre: '', area: '', rol: '', datos: null, rev: 0, hayCambios: false, dirty: false, saving: false, timer: null, estadoGuardado: 'ok', conf: null, main: null, barra: null, pubMeta: null };
+  var ROL = { admin: 'Administrador', editor: 'Editor' };
+  function perfil(r) { S.user = r.usuario; S.nombre = r.nombre || r.usuario; S.area = r.area || ''; S.rol = r.rol; }
   var CAT = {}; SCHEMAS.CATEGORIAS.forEach(function (c) { CAT[c.id] = c; });
   var fecha = function (ts) { return new Date(ts).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }); };
   var nid = function () { return 'b' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5); };
@@ -18,7 +21,7 @@
     try { r = await fetch('../api/' + path, { method: o.method || 'GET', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-setp': '1' }, body: o.body !== undefined ? JSON.stringify(o.body) : undefined }); }
     catch (e) { var er = new Error('No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'); er.red = true; throw er; }
     var j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) { var err = new Error((j && j.mensaje) || 'Ocurrió un error (' + r.status + ').'); err.status = r.status; err.data = j; if (r.status === 401 && !o.sinSesion) sesionTerminada(); throw err; }
+    if (!r.ok) { var err = new Error((j && j.mensaje) || 'Ocurrió un error (' + r.status + ').'); err.status = r.status; err.data = j; if (r.status === 401 && !o.sinSesion) sesionTerminada(); if (r.status === 403 && j && j.error === 'cambiar_clave') vistaClaveNueva(); throw err; }
     return j;
   }
   window.AdminAPI = API;
@@ -86,10 +89,11 @@
 
   function shell() {
     app.innerHTML = ''; S.barra = h('div', { class: 'estado-bar', role: 'region', 'aria-label': 'Estado de los cambios', style: { display: 'flex', alignItems: 'center', gap: '8px' } }); S.main = h('main', { id: 'vista', tabindex: '-1' });
-    var T = [['#/', 'Inicio', 'inicio'], ['#/proyectos', 'Proyectos', 'proyectos'], ['#/nuevo', 'Agregar proyecto', 'mas'], ['#/gestiones', 'Gestiones', 'portapapeles'], ['#/historial', 'Versiones', 'versiones'], ['#/ayuda', 'Ayuda', 'ayuda']];
+    var T = [['#/', 'Inicio', 'inicio'], ['#/proyectos', 'Proyectos', 'proyectos'], ['#/nuevo', 'Agregar proyecto', 'mas'], ['#/gestiones', 'Gestiones', 'portapapeles'], ['#/historial', 'Versiones', 'versiones'], ['#/registro', 'Registro', 'lapiz']]
+      .concat(S.rol === 'admin' ? [['#/usuarios', 'Usuarios', 'usuario']] : [], [['#/ayuda', 'Ayuda', 'ayuda']]);
     app.appendChild(h('header', { class: 'topbar' }, h('div', { class: 'topbar-in' }, logoSetp(),
       h('div', { class: 'brand' }, h('div', { class: 'kicker', text: 'Sistema Estratégico de Transporte Público · Ibagué' }), h('b', { text: 'Panel de administración' }), h('span', { class: 'sub', text: 'Tablero de seguimiento de proyectos' })),
-      h('div', { class: 'cuenta' }, h('span', { class: 'quien' }, I('usuario'), S.user), btn('llave', 'Cambiar contraseña', 'small', cambiarClave), btn('salir', 'Salir', 'small', salir)), logoAlc())));
+      h('div', { class: 'cuenta' }, h('span', { class: 'quien', title: 'Usuario ' + S.user + (S.area ? ' · ' + S.area : '') + ' · ' + (ROL[S.rol] || '') }, I('usuario'), S.nombre), btn('llave', 'Cambiar contraseña', 'small', cambiarClave), btn('salir', 'Salir', 'small', salir)), logoAlc())));
     app.appendChild(h('nav', { class: 'tabs', 'aria-label': 'Secciones del panel' }, h('div', { class: 'tabs-in' }, T.map(function (t) { var a = h('a', { class: 'tab', href: t[0], 'data-r': t[0] }); a.appendChild(I(t[2])); a.appendChild(document.createTextNode(t[1])); return a; }), h('span', { class: 'sp' }), S.barra)));
     app.appendChild(S.main);
     app.appendChild(h('footer', { class: 'pie' }, logoSetp(), logoAlc(), h('span', { text: 'SETP Ibagué S.A.S. · Panel de uso interno' }), h('span', { class: 'sp' }), h('a', { href: '../terminos.html', target: '_blank', rel: 'noopener', text: 'Términos y condiciones' }), h('a', { href: '../privacidad.html', target: '_blank', rel: 'noopener', text: 'Política de privacidad' }), h('a', { href: '../cookies.html', target: '_blank', rel: 'noopener', text: 'Cookies' })));
@@ -111,7 +115,8 @@
     var f = h('form', { class: 'login-card', novalidate: true, on: { submit: async function (e) {
       e.preventDefault(); err.hidden = true; if (!u.value.trim() || !p.value) { err.textContent = 'Escribe el usuario y la contraseña.'; err.hidden = false; return; }
       if (!ck.valid()) return; btnI.disabled = true; btnI.textContent = 'Ingresando…';
-      try { await API('auth?a=login', { method: 'POST', sinSesion: true, body: { usuario: u.value.trim(), clave: p.value, acepta: ck.value() } }); S.user = u.value.trim(); p.value = '';
+      try { var r = await API('auth?a=login', { method: 'POST', sinSesion: true, body: { usuario: u.value.trim(), clave: p.value, acepta: ck.value() } }), temporal = p.value; p.value = ''; perfil(r);
+        if (r.cambiar) return vistaClaveNueva(temporal);
         if (S.datos) { shell(); ruta(); if (S.dirty) guardar(); } else { await arrancar(); } }
       catch (er) { err.textContent = er.message; err.hidden = false; btnI.disabled = false; btnI.textContent = 'Ingresar'; p.value = ''; p.focus(); }
     } } },
@@ -123,6 +128,26 @@
       h('div', { class: 'login-art' }, h('div', { class: 'marca' }, logoSetp(), h('h2', { text: 'Moviendo a Ibagué, proyecto a proyecto' }), h('p', { text: 'Aquí se actualiza y se publica la información del Tablero de seguimiento de proyectos del SETP.' })), logoAlc(), h('img', { class: 'escena', src: '../img/escena-setp.svg', alt: '' })),
       h('div', { class: 'login-form' }, f)));
     u.focus();
+  }
+  /* primer ingreso con contraseña temporal (o reasignada por un administrador): crear la propia antes de seguir */
+  function vistaClaveNueva(temporal) {
+    if (document.getElementById('cl-nueva')) return;
+    S.main = null; S.barra = null; setTitle('Crea tu contraseña'); app.innerHTML = '';
+    var a = h('input', { type: 'password', id: 'cl-actual', autocomplete: 'current-password', value: temporal || '' }), n = h('input', { type: 'password', id: 'cl-nueva', autocomplete: 'new-password' }), r = h('input', { type: 'password', id: 'cl-repite', autocomplete: 'new-password' });
+    var err = h('p', { class: 'err', role: 'alert', hidden: true }), b = h('button', { type: 'submit', class: 'btn pri big', text: 'Guardar y entrar' });
+    var campo = function (id, l, i, ay) { return h('label', { class: 'campo', for: id }, h('span', { class: 'lbl', text: l }), i, ay ? h('small', { class: 'ayuda', text: ay }) : null); };
+    var f = h('form', { class: 'login-card', novalidate: true, on: { submit: async function (e) {
+      e.preventDefault(); err.hidden = true;
+      if (n.value !== r.value) { err.textContent = 'Las dos contraseñas nuevas no coinciden.'; err.hidden = false; return; }
+      b.disabled = true; b.textContent = 'Guardando…';
+      try { await API('auth?a=password', { method: 'POST', body: { actual: a.value, nueva: n.value } }); toast('Listo: ya tienes tu propia contraseña.', 'ok'); await arrancar(); }
+      catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; b.textContent = 'Guardar y entrar'; }
+    } } },
+      h('h1', { text: 'Crea tu contraseña' }), h('p', { text: 'Hola' + (S.nombre ? ', ' + S.nombre : '') + '. Entraste con una contraseña temporal: crea ahora la tuya. Nadie más la conocerá, ni siquiera quien creó tu usuario.' }),
+      temporal ? null : campo('cl-actual', 'Contraseña temporal (la que te entregaron)', a), campo('cl-nueva', 'Contraseña nueva', n, 'Mínimo 10 caracteres, con mayúscula, minúscula y número.'), campo('cl-repite', 'Repite la contraseña nueva', r), err, b);
+    app.appendChild(h('div', { class: 'login' }, h('div', { class: 'login-art' }, h('div', { class: 'marca' }, logoSetp(), h('h2', { text: 'Tu acceso, solo tuyo' }), h('p', { text: 'Cada persona entra con su usuario: así el registro de cambios muestra quién hizo cada cosa.' })), logoAlc(), h('img', { class: 'escena', src: '../img/escena-setp.svg', alt: '' })),
+      h('div', { class: 'login-form' }, f)));
+    (temporal ? n : a).focus();
   }
   function vistaConfig(c) {
     setTitle('Configuración pendiente'); app.innerHTML = '';
@@ -159,7 +184,8 @@
     S.main.className = ''; S.main.innerHTML = ''; window.scrollTo(0, 0);
     Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (a) { var r = a.getAttribute('data-r'), on = r === hash || (r === '#/proyectos' && !!m); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (editorActual) { editorActual.destroy(); editorActual = null; }
-    if (m) vistaEditor(m[1]); else if (hash === '#/proyectos') vistaProyectos(); else if (hash === '#/nuevo') vistaNuevo(); else if (hash === '#/gestiones') vistaGestiones(); else if (hash === '#/historial') vistaHistorial(); else if (hash === '#/ayuda') vistaAyuda(); else vistaInicio();
+    if (m) vistaEditor(m[1]); else if (hash === '#/proyectos') vistaProyectos(); else if (hash === '#/nuevo') vistaNuevo(); else if (hash === '#/gestiones') vistaGestiones(); else if (hash === '#/historial') vistaHistorial();
+    else if (hash === '#/registro') vistaRegistro(); else if (hash === '#/usuarios' && S.rol === 'admin') vistaUsuarios(); else if (hash === '#/ayuda') vistaAyuda(); else vistaInicio();
     var t = S.main.querySelector('h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
   }
   window.addEventListener('hashchange', ruta);
@@ -168,7 +194,7 @@
   /* ================== inicio: lo que hay que hacer hoy ================== */
   function vistaInicio() {
     var ps = S.datos.proyectos, vis = ps.filter(function (p) { return p.visible; }), ocultos = ps.filter(function (p) { return !p.visible; });
-    S.main.appendChild(pagehead('Panel de trabajo', 'Hola, ' + S.user + '. Esto es lo que hay pendiente hoy.', btn('mas', 'Agregar un proyecto', 'pri', function () { location.hash = '#/nuevo'; })));
+    S.main.appendChild(pagehead('Panel de trabajo', 'Hola, ' + S.nombre + '. Esto es lo que hay pendiente hoy.', btn('mas', 'Agregar un proyecto', 'pri', function () { location.hash = '#/nuevo'; })));
     var lista = h('ul', { class: 'pend' });
     var item = function (cls, icono, titulo, detalle, accion) { return h('li', {}, h('span', { class: 'pi ' + cls }, I(icono)), h('div', { class: 'pt' }, h('b', { text: titulo }), h('span', { text: detalle })), accion || null); };
     var pubLi = item(S.hayCambios ? 'oro' : 'ok', S.hayCambios ? 'publicar' : 'check', S.hayCambios ? 'Hay cambios sin publicar' : 'Todo lo publicado está al día', S.hayCambios ? 'Calculando qué cambió…' : 'El público ve lo mismo que hay en el borrador.', S.hayCambios ? btn('publicar', 'Revisar y publicar', 'oro small', publicar) : null);
@@ -412,13 +438,14 @@
     var cont = h('section', { class: 'card grupo-p' }, h('header', {}, h('span', { class: 'cc', style: { background: 'var(--navy)' } }, I('versiones')), h('h2', { text: 'Publicaciones' }))); S.main.appendChild(cont);
     var cargando = h('p', { class: 'muted', style: { padding: '18px 20px' }, text: 'Cargando…' }); cont.appendChild(cargando);
     S.main.appendChild(h('section', { class: 'card' }, cardH('descargar', 'Respaldo y otras opciones', 'Para guardar una copia o deshacer cambios'),
-      h('div', { class: 'btnrow' }, lnk('descargar', 'Descargar respaldo (JSON)', '../api/admin?a=export', 'ghost'),
+      h('div', { class: 'btnrow' }, lnk('descargar', 'Descargar respaldo (JSON)', '../api/admin?a=export', 'ghost'), S.rol === 'admin' ? btn('publicar', 'Cargar un respaldo', 'ghost', cargarRespaldo) : null,
         btn('deshacer', 'Descartar cambios sin publicar', 'ghost', async function () {
           if (!(await UI.confirmar('Se borrarán todos los cambios del borrador que aún no has publicado y se volverá a lo que ve el público ahora.', { titulo: '¿Descartar los cambios sin publicar?', si: 'Sí, descartar', peligro: true }))) return;
           try { var r = await API('admin?a=discard', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('Listo: el borrador volvió a lo publicado.', 'ok'); } catch (e) { falla(e); } }),
         btn('alerta', 'Volver al contenido inicial del tablero', 'danger', async function () {
           if (!(await UI.confirmar('Se reemplazará el borrador por el contenido incluido en la última actualización del tablero (proyectos y gestiones). Lo publicado no cambia hasta que publiques. Si vas a perder trabajo, descarga antes un respaldo.', { titulo: '¿Volver al contenido inicial?', si: 'Sí, reemplazar el borrador', peligro: true }))) return;
           try { var r = await API('admin?a=seed', { method: 'POST', body: {} }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('El borrador volvió al contenido inicial.', 'ok'); } catch (e) { falla(e); } }))));
+    if (S.rol === 'admin') S.main.appendChild(tarjetaRespaldo());
     try {
       var r = await API('admin?a=history'); cargando.remove();
       if (!r.versiones.length) { cont.appendChild(h('p', { class: 'vacio', style: { margin: '16px 20px' }, text: 'Todavía no has publicado ninguna versión. Aparecerán aquí cuando publiques.' })); return; }
@@ -427,6 +454,144 @@
           if (!(await UI.confirmar('El borrador se reemplazará por esta versión. El público no verá nada nuevo hasta que publiques.', { titulo: '¿Cargar esta versión?', si: 'Sí, cargarla' }))) return;
           try { var x = await API('admin?a=restore', { method: 'POST', body: { id: v.id } }); S.datos = x.datos; S.rev = x.rev; S.hayCambios = x.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('Versión cargada en el borrador. Revísala y publica si todo está bien.', 'ok'); location.hash = '#/proyectos'; } catch (e) { falla(e); } })))); });
     } catch (e) { cargando.remove(); falla(e); }
+  }
+
+  /* respaldo descargado o recibido por correo → borrador (solo administradores) */
+  function cargarRespaldo() {
+    var inp = h('input', { type: 'file', accept: '.json,application/json' });
+    inp.addEventListener('change', async function () {
+      var f = inp.files[0], j; if (!f) return;
+      try { j = JSON.parse(await f.text()); } catch (e) { return toast('Ese archivo no es un respaldo válido (debe ser el .json del respaldo).', 'err'); }
+      var doc = j && j.proyectos ? j : j && (j.borrador || j.publicado);
+      if (!doc || !Array.isArray(doc.proyectos)) return toast('Ese archivo no parece un respaldo del tablero.', 'err');
+      if (!(await UI.confirmar('El borrador se reemplazará por el respaldo' + (j.generado ? ' del ' + fecha(Date.parse(j.generado)) : '') + ' (' + doc.proyectos.length + ' proyectos' + (j.borrador ? ', con los cambios que en ese momento estaban sin publicar' : '') + '). El público no verá nada hasta que publiques. Si tienes trabajo sin publicar, descarga antes un respaldo.', { titulo: '¿Cargar este respaldo?', si: 'Sí, cargarlo' }))) return;
+      await guardar();
+      try { var r = await API('admin?a=importar', { method: 'POST', body: { datos: doc, nombre: f.name } }); S.datos = r.datos; S.rev = r.rev; S.hayCambios = r.hayCambios; S.dirty = false; S.estadoGuardado = 'ok'; pintarBarra(); toast('Respaldo cargado en el borrador. Revísalo y publica si todo está bien.', 'ok'); location.hash = '#/proyectos'; } catch (e) { falla(e); }
+    });
+    inp.click();
+  }
+  /* respaldo semanal por correo (solo administradores) */
+  function tarjetaRespaldo() {
+    var cuerpo = h('div', {}, h('p', { class: 'muted', text: 'Cargando…' }));
+    API('respaldo?a=estado').then(function (e) {
+      cuerpo.innerHTML = '';
+      var dest = h('input', { type: 'text', id: 'rs-dest', value: e.config.destinatarios.join(', '), placeholder: 'correo@transmusical.gov.co', spellcheck: 'false' }), act = h('input', { type: 'checkbox', checked: e.config.activo });
+      var para = h('input', { type: 'text', id: 'rs-para', placeholder: 'tu.correo@ejemplo.com', autocomplete: 'email', spellcheck: 'false' }), ult = h('p', { class: 'muted peq' });
+      var pintarUlt = function (u) { ult.textContent = u ? 'Último envío' + (u.prueba ? ' (prueba)' : '') + ': ' + fecha(u.ts) + ' a ' + u.para.join(', ') + (u.ok ? ' · enviado.' : ' · no se pudo: ' + u.error) : 'Todavía no se ha enviado ningún respaldo.'; };
+      cuerpo.appendChild(e.smtp ? h('p', { class: 'muted', text: 'Lleva todo lo que guarda el panel: lo publicado, el borrador, las versiones, los usuarios (sin contraseñas), el registro de cambios y las fotos subidas. Sale desde ' + e.remitente + '.' })
+        : h('div', { class: 'warn-box suave' }, h('b', { text: 'Falta la cuenta que envía los correos.' }), h('p', { text: 'Quien administra el proyecto en Vercel debe crear las variables SMTP_USER (la cuenta de Gmail que envía) y SMTP_PASS (su contraseña de aplicación) y volver a desplegar. Mientras tanto no sale ningún correo.' })));
+      cuerpo.appendChild(h('div', { class: 'form' }, h('label', { class: 'campo', for: 'rs-dest' }, h('span', { class: 'lbl', text: 'Quién lo recibe' }), dest, h('small', { class: 'ayuda', text: 'Uno o varios correos, separados por coma.' })),
+        h('label', { class: 'check' }, act, h('span', { text: 'Enviar el respaldo automáticamente cada lunes a las 7:00 a. m.' }))));
+      cuerpo.appendChild(h('div', { class: 'btnrow' }, btn('check', 'Guardar', 'pri', function () {
+        API('respaldo?a=config', { method: 'POST', body: { destinatarios: dest.value, activo: act.checked } }).then(function () { toast(act.checked ? 'Listo: el respaldo saldrá cada lunes a las 7:00 a. m.' : 'Guardado. El envío semanal está apagado.', 'ok'); }).catch(falla); })));
+      var bp = btn('publicar', 'Enviar prueba', '', async function () {
+        if (!para.value.trim()) { toast('Escribe el correo al que quieres enviar la prueba.', 'err'); return para.focus(); }
+        bp.disabled = true; bp.lastChild.textContent = 'Enviando…';
+        try { await API('respaldo?a=prueba', { method: 'POST', body: { para: para.value } }); toast('Prueba enviada a ' + para.value.trim() + '. Si no la ves en unos minutos, revisa la carpeta de spam.', 'ok'); pintarUlt({ ts: Date.now(), para: [para.value.trim()], ok: true, prueba: true }); }
+        catch (x) { falla(x); API('respaldo?a=estado').then(function (z) { pintarUlt(z.ultimo); }).catch(function () {}); }
+        bp.disabled = false; bp.lastChild.textContent = 'Enviar prueba';
+      });
+      cuerpo.appendChild(h('label', { class: 'campo', for: 'rs-para' }, h('span', { class: 'lbl', text: 'Enviar una prueba ahora' }), h('div', { class: 'fila' }, para, bp), h('small', { class: 'ayuda', text: 'Llega igual que el respaldo semanal, marcado como PRUEBA. No cambia lo configurado arriba.' })));
+      pintarUlt(e.ultimo); cuerpo.appendChild(ult);
+    }).catch(function (e) { cuerpo.innerHTML = ''; cuerpo.appendChild(h('p', { class: 'muted', text: e.message })); });
+    return h('section', { class: 'card' }, cardH('candado', 'Respaldo semanal por correo', 'Una copia completa de la información, cada lunes'), cuerpo);
+  }
+
+  /* ================== registro de cambios ================== */
+  var horaCorta = function (ts) { return new Date(ts).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); };
+  function cambioLi(c) {
+    return h('li', {}, h('span', { class: 'reg-donde', text: c.p + ' › ' + c.que + ': ' }),
+      !c.antes ? h('span', { text: 'agregó «' + c.despues + '»' }) : !c.despues ? h('span', { text: 'quitó «' + c.antes + '»' }) : h('span', {}, h('del', { text: c.antes }), ' → ', h('ins', { text: c.despues })));
+  }
+  function filaReg(r) {
+    var cs = r.cambios || [];
+    return h('div', { class: 'proy reg' },
+      h('div', { class: 'reg-cuando' }, h('b', { text: new Date(r.fin).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) }), h('small', { text: !r.texto && r.fin - r.ts > 60000 ? horaCorta(r.ts) + ' a ' + horaCorta(r.fin) : horaCorta(r.fin) })),
+      h('div', { class: 'pn' }, h('b', { text: r.n }), r.a ? h('small', { text: r.a }) : null, r.texto ? h('p', { class: 'reg-t', text: r.texto }) : null,
+        cs.length ? h('details', { class: 'reg-det', open: !r.texto && cs.length <= 5 }, h('summary', { text: r.texto ? 'Ver ' + cs.length + (cs.length === 1 ? ' cambio' : ' cambios') : 'Editó ' + cs.length + (cs.length === 1 ? ' dato' : ' datos') }), h('ul', {}, cs.map(cambioLi))) : null));
+  }
+  async function vistaRegistro() {
+    S.main.appendChild(pagehead('Registro de cambios', 'Quién cambió qué y cuándo, con el valor anterior y el nuevo. Se anota solo al guardar, publicar, ocultar o administrar usuarios; nadie lo puede editar.', lnk('descargar', 'Descargar en Excel (CSV)', '../api/admin?a=registro&formato=csv', 'ghost')));
+    var persona = h('select', { 'aria-label': 'Filtrar por persona' }, h('option', { value: '', text: 'Todas las personas' })), buscar = h('input', { type: 'search', placeholder: 'Buscar un proyecto, un dato o una palabra', 'aria-label': 'Buscar en el registro' });
+    var cuenta = h('span', { text: 'Cargando…' }), lista = h('div'), mas = h('div', { class: 'btnrow', style: { padding: '0 20px 16px' } });
+    S.main.appendChild(h('div', { class: 'reg-filtros' }, persona, buscar));
+    S.main.appendChild(h('section', { class: 'card grupo-p' }, h('header', {}, h('span', { class: 'cc', style: { background: 'var(--navy)' } }, I('lapiz')), h('h2', { text: 'Actividad' }), cuenta), lista, mas));
+    var regs = [], n = 40;
+    function pintar() {
+      var q = buscar.value.trim().toLowerCase(), f = regs.filter(function (r) { return (!persona.value || r.u === persona.value) && (!q || JSON.stringify([r.n, r.a, r.texto, r.cambios]).toLowerCase().indexOf(q) >= 0); });
+      cuenta.textContent = f.length + (f.length === 1 ? ' registro' : ' registros'); lista.innerHTML = ''; mas.innerHTML = '';
+      if (!f.length) lista.appendChild(h('p', { class: 'vacio', style: { margin: '16px 20px' }, text: regs.length ? 'Nada coincide con el filtro.' : 'Todavía no hay cambios registrados. Aparecerán aquí desde el primer guardado.' }));
+      f.slice(0, n).forEach(function (r) { lista.appendChild(filaReg(r)); });
+      if (f.length > n) mas.appendChild(btn('abajo', 'Mostrar más', 'ghost small', function () { n += 60; pintar(); }));
+    }
+    persona.addEventListener('change', function () { n = 40; pintar(); }); buscar.addEventListener('input', UI.debounce(function () { n = 40; pintar(); }, 200));
+    try { regs = (await API('admin?a=registro')).registros; } catch (e) { cuenta.textContent = ''; return falla(e); }
+    var vistos = {}; regs.forEach(function (r) { if (!vistos[r.u]) { vistos[r.u] = 1; persona.appendChild(h('option', { value: r.u, text: r.n + (r.a ? ' · ' + r.a : '') })); } });
+    pintar();
+  }
+
+  /* ================== usuarios (solo administradores) ================== */
+  var AREAS = ['Dirección Operativa', 'Dirección de Planeación'];
+  /* contraseña temporal al azar: 12 caracteres sin letras que se confundan (O/0, l/1), con mayúscula, minúscula y número */
+  function claveAzar() {
+    var M = 'ABCDEFGHJKLMNPQRSTUVWXYZ', m = 'abcdefghijkmnpqrstuvwxyz', d = '23456789', t = M + m + d, r = new Uint32Array(12); crypto.getRandomValues(r);
+    var c = [M[r[0] % M.length], m[r[1] % m.length], d[r[2] % d.length]]; for (var i = 3; i < 12; i++) c.push(t[r[i] % t.length]);
+    var z = new Uint32Array(12); crypto.getRandomValues(z);
+    for (i = c.length - 1; i > 0; i--) { var j = z[i] % (i + 1), x = c[i]; c[i] = c[j]; c[j] = x; }
+    return c.join('');
+  }
+  function mostrarCredenciales(usuario, clave) {
+    var texto = 'Panel del Tablero SETP\n' + location.origin + location.pathname + '\nUsuario: ' + usuario + '\nContraseña temporal: ' + clave + '\nAl entrar, el panel te pedirá crear tu propia contraseña.';
+    UI.modal({ titulo: 'Datos para entregar', cuerpo: h('div', {}, h('p', { text: 'Envíaselos a la persona por un medio privado (un mensaje directo, no un grupo). Es la única vez que se muestra esta contraseña.' }), h('pre', { class: 'cred', text: texto })),
+      acciones: [{ texto: 'Copiar', clase: 'pri', onClick: function () { navigator.clipboard.writeText(texto).then(function () { toast('Copiado. Pégalo en el mensaje para la persona.', 'ok'); }, function () { toast('No se pudo copiar: selecciona el texto y cópialo a mano.', 'err'); }); return false; } }, { texto: 'Listo' }] });
+  }
+  function editarUsuario(u, yo, alListo) {
+    var nuevo = !u, esYo = !nuevo && u.k === yo; u = u || { usuario: '', nombre: '', area: '', rol: 'editor', activo: true };
+    var campo = function (l, i, ay) { return h('label', { class: 'campo' }, h('span', { class: 'lbl', text: l }), i, ay ? h('small', { class: 'ayuda', text: ay }) : null); };
+    var fNombre = h('input', { type: 'text', value: u.nombre, maxlength: 80, autocomplete: 'off', placeholder: 'Ej.: María Pérez' });
+    var fArea = h('input', { type: 'text', value: u.area, maxlength: 80, list: 'areas-sugeridas', autocomplete: 'off', placeholder: 'Ej.: Dirección de Planeación' });
+    var fUsuario = h('input', { type: 'text', value: u.usuario, maxlength: 40, autocapitalize: 'off', spellcheck: 'false', autocomplete: 'off', disabled: !nuevo, placeholder: 'Ej.: maria.perez' });
+    var fRol = h('select', { disabled: esYo }, h('option', { value: 'editor', text: 'Editor: edita y publica proyectos y gestiones' }), h('option', { value: 'admin', text: 'Administrador: además crea usuarios y configura el respaldo' })); fRol.value = u.rol;
+    var fActivo = h('input', { type: 'checkbox', checked: u.activo, disabled: esYo }), fClave = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', value: nuevo ? claveAzar() : '' });
+    var cuerpo = h('div', { class: 'form' }, h('datalist', { id: 'areas-sugeridas' }, AREAS.map(function (x) { return h('option', { value: x }); })),
+      campo('Nombre de la persona', fNombre), campo('Área o dependencia', fArea, 'Se ve junto a su nombre en el registro de cambios. Elige una o escribe otra.'),
+      campo('Usuario para ingresar', fUsuario, nuevo ? 'Sin espacios ni tildes; puede llevar punto, guion o guion bajo. No se puede cambiar después.' : 'El usuario no se puede cambiar.'),
+      campo('Rol', fRol, esYo ? 'No puedes cambiar tu propio rol: pídeselo a otro administrador.' : null),
+      nuevo ? h('div', { class: 'campo' }, h('span', { class: 'lbl', text: 'Contraseña temporal' }), h('div', { class: 'fila' }, fClave, btn('', 'Generar otra', 'small', function () { fClave.value = claveAzar(); })), h('small', { class: 'ayuda', text: 'Mínimo 10 caracteres, con mayúscula, minúscula y número. Al entrar por primera vez, el panel le pide crear la suya.' }))
+        : h('label', { class: 'check' }, fActivo, h('span', { text: esYo ? 'Puede ingresar (no puedes desactivarte a ti mismo)' : 'Puede ingresar al panel. Desmárcalo para quitarle el acceso; lo que hizo sigue en el registro.' })));
+    UI.modal({ titulo: nuevo ? 'Crear usuario' : 'Editar usuario', cuerpo: cuerpo, acciones: [{ texto: 'Cancelar' }, { texto: nuevo ? 'Crear usuario' : 'Guardar cambios', clase: 'pri', onClick: function (close) {
+      var b = { accion: nuevo ? 'crear' : 'editar', usuario: nuevo ? fUsuario.value.trim() : u.usuario, nombre: fNombre.value.trim(), area: fArea.value.trim(), rol: fRol.value, activo: fActivo.checked, clave: fClave.value };
+      API('admin?a=usuario', { method: 'POST', body: b }).then(function (r) { close(); alListo(r); if (nuevo) mostrarCredenciales(b.usuario, b.clave); else toast('Cambios guardados.', 'ok'); }).catch(falla); return false; } }] });
+  }
+  function claveTemporal(u, alListo) {
+    var f = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', value: claveAzar() });
+    UI.modal({ titulo: 'Contraseña temporal para ' + u.nombre, cuerpo: h('div', { class: 'form' }, h('p', { text: 'Para cuando la persona olvidó su contraseña. Se cierran sus sesiones abiertas y, al entrar con esta contraseña, el panel le pide crear una nueva.' }),
+      h('div', { class: 'campo' }, h('span', { class: 'lbl', text: 'Contraseña temporal' }), h('div', { class: 'fila' }, f, btn('', 'Generar otra', 'small', function () { f.value = claveAzar(); })))),
+      acciones: [{ texto: 'Cancelar' }, { texto: 'Asignar contraseña', clase: 'pri', onClick: function (close) {
+        API('admin?a=usuario', { method: 'POST', body: { accion: 'clave', usuario: u.usuario, clave: f.value } }).then(function (r) { close(); alListo(r); mostrarCredenciales(u.usuario, f.value); }).catch(falla); return false; } }] });
+  }
+  async function vistaUsuarios() {
+    var cont = h('div'), r = null;
+    function pintar(x) {
+      r = x; cont.innerHTML = '';
+      var g = h('section', { class: 'card grupo-p' }, h('header', {}, h('span', { class: 'cc', style: { background: 'var(--navy)' } }, I('usuario')), h('h2', { text: 'Personas con acceso al panel' }), h('span', { text: (function (n) { return n + (n === 1 ? ' activa' : ' activas'); })(x.usuarios.filter(function (u) { return u.activo; }).length) })));
+      x.usuarios.forEach(function (u) {
+        g.appendChild(h('div', { class: 'proy' + (u.activo ? '' : ' oculto') },
+          h('div', { class: 'pn' }, h('b', { text: u.nombre }), h('small', { text: 'Usuario: ' + u.usuario + (u.area ? ' · ' + u.area : '') }),
+            h('div', { class: 'chips' }, h('span', { class: 'chip' + (u.rol === 'admin' ? '' : ' gris'), text: ROL[u.rol] }), u.k === x.yo ? h('span', { class: 'chip ok', text: 'Tú' }) : null, !u.activo ? h('span', { class: 'chip gris', text: 'Sin acceso' }) : u.cambiar ? h('span', { class: 'chip oro', text: 'Aún no crea su contraseña' }) : null,
+              h('span', { class: 'chip gris', text: u.ultimo ? 'Último ingreso: ' + fecha(u.ultimo) : 'Nunca ha ingresado' }))),
+          h('div', { class: 'proy-a' }, btn('lapiz', 'Editar', 'small', function () { editarUsuario(u, x.yo, pintar); }), u.k !== x.yo ? btn('llave', 'Contraseña temporal', 'ghost small', function () { claveTemporal(u, pintar); }) : null)));
+      });
+      cont.appendChild(g);
+    }
+    S.main.appendChild(pagehead('Usuarios', 'Cada persona entra con su propio usuario: así el registro de cambios muestra quién hizo cada cosa. Aquí se crean los de otras áreas, como la Dirección de Planeación.', btn('mas', 'Crear usuario', 'pri', function () { if (r) editarUsuario(null, r.yo, pintar); })));
+    S.main.appendChild(cont);
+    S.main.appendChild(h('section', { class: 'card' }, cardH('candado', 'Cómo funciona', 'Roles y contraseñas'), h('ul', { class: 'reglas' },
+      h('li', {}, h('b', { text: 'Editor: ' }), 'edita, oculta y publica proyectos y gestiones.'),
+      h('li', {}, h('b', { text: 'Administrador: ' }), 'además crea usuarios, les quita el acceso, asigna contraseñas temporales, configura el respaldo por correo y carga respaldos. Conviene que haya al menos dos.'),
+      h('li', {}, 'Al crear un usuario se genera una contraseña temporal: entrégasela por un medio privado. Al entrar, la persona crea la suya y nadie más la conoce.'),
+      h('li', {}, 'Si alguien olvida su contraseña: «Contraseña temporal». Si deja el SETP: «Editar» y desmarca «Puede ingresar»; lo que hizo sigue en el registro.'))));
+    try { pintar(await API('admin?a=usuarios')); } catch (e) { falla(e); }
   }
 
   /* ================== ayuda ================== */
@@ -438,7 +603,8 @@
     S.main.appendChild(sec('Cómo agregar puntos al mapa', li(['Abre el proyecto → sección «Mapa» (o agrégala).', '«Agregar un punto» y haz clic en el mapa donde está. Ponle nombre en el recuadro de abajo.', 'Para muchos puntos: «Subir archivos» y elige tu Excel, KMZ, GPX, GeoJSON, Shapefile o CSV; o «Pegar coordenadas».', 'Para recorridos de vía: «Dibujar un tramo», haz clic punto por punto y pulsa «Terminar tramo»; o sube el KMZ del recorrido.'])));
     S.main.appendChild(sec('Archivos que se aceptan para el mapa', li(['KMZ y KML (Google Earth, Google My Maps, QGIS)', 'GPX (GPS y aplicaciones)', 'GeoJSON y JSON', 'Shapefile: un .zip con todos sus archivos, o el .shp junto con el .dbf', 'Excel (.xlsx, .xlsm), LibreOffice (.ods), CSV, TXT y TSV: una fila por punto con columnas «nombre», «lat», «lon»; para tramos, la columna «tramo»', 'Texto pegado: «lat, lon», grados-minutos-segundos o WKT', 'Coordenadas en grados, MAGNA-SIRGAS o UTM 18N: se convierten solas', 'No se pueden leer: Excel antiguo (.xls), AutoCAD (.dwg/.dxf), PDF e imágenes'])));
     S.main.appendChild(sec('Fotos y derechos de autor', li(['Sube solo fotos que el SETP pueda publicar: propias, con autorización escrita del autor o con licencia libre.', 'Cada foto pide quién la tomó, la licencia y una casilla de confirmación. Sin ella no se puede publicar.', 'Las fotos se reducen solas y se les borra la ubicación de la cámara.'])));
-    S.main.appendChild(sec('Si algo no sale bien', li(['«Alguien más guardó cambios»: recarga el panel; dos personas editaron a la vez.', 'La sesión dura 8 horas por seguridad; al terminar te pide ingresar de nuevo y tus cambios no se pierden.', 'Para volver atrás: Versiones → «Cargar en el borrador» → Publicar.', 'Contraseña olvidada: quien administra Vercel puede definir una nueva en las variables ADMIN_USER y ADMIN_PASSWORD.'])));
+    S.main.appendChild(sec('Usuarios y registro de cambios', li(['Cada persona entra con su propio usuario. Los administradores los crean en «Usuarios» → «Crear usuario» (por ejemplo, para la Dirección de Planeación).', 'Editor: edita y publica proyectos y gestiones. Administrador: además crea usuarios, les quita el acceso, asigna contraseñas temporales, configura el respaldo por correo y carga respaldos.', 'Quien recibe un usuario nuevo entra con la contraseña temporal y el panel le pide crear la suya.', '«Registro» muestra quién cambió qué y cuándo, con el valor anterior y el nuevo. Se puede filtrar por persona y descargar en Excel.', 'Respaldo: cada lunes puede llegar por correo una copia completa (Versiones → Respaldo semanal por correo). Para recuperarla: Versiones → «Cargar un respaldo» y luego publicar.'])));
+    S.main.appendChild(sec('Si algo no sale bien', li(['«Alguien más guardó cambios»: recarga el panel; dos personas editaron a la vez.', 'La sesión dura 8 horas por seguridad; al terminar te pide ingresar de nuevo y tus cambios no se pierden.', 'Para volver atrás: Versiones → «Cargar en el borrador» → Publicar.', 'Contraseña olvidada: un administrador te asigna una contraseña temporal en «Usuarios»; al entrar, creas una nueva.'])));
     S.main.appendChild(sec('Datos personales', h('p', { text: 'No subas datos personales de la ciudadanía (nombres, cédulas, teléfonos o fotos donde se pueda identificar a una persona sin su autorización). El sitio público no recopila datos de quienes lo visitan.' })));
   }
 
@@ -448,7 +614,7 @@
     var s; try { s = await API('auth?a=session', { sinSesion: true }); } catch (e) { app.innerHTML = ''; return app.appendChild(h('div', { class: 'login-form', style: { minHeight: '100vh' } }, h('div', { class: 'login-card' }, h('h1', { text: 'No se pudo cargar' }), h('p', { text: e.message }), btn('', 'Reintentar', 'pri', arrancar)))); }
     S.conf = s.configurado; if (!s.configurado.almacenamiento || !s.configurado.credenciales) return vistaConfig(s.configurado);
     if (!s.autenticado) { S.user = null; return vistaLogin(); }
-    S.user = s.usuario;
+    perfil(s); if (s.cambiar) return vistaClaveNueva();
     try { await cargarBorrador(); } catch (e) { return falla(e); }
     shell(); ruta();
   }

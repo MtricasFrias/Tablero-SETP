@@ -201,6 +201,17 @@ select:disabled,input:disabled{background:#F1F3F9;color:#7C88A6}
 .ay{background:#fff;border-radius:16px;padding:6px 20px;margin:12px 0;box-shadow:var(--shadow)}.ay summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:17px;padding:12px 0}.ay ul{padding-left:20px;padding-bottom:12px}.ay li{margin:5px 0}
 .ay p{padding-bottom:12px}
 
+/* registro de cambios y usuarios */
+.reg-filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.reg-filtros select{width:auto;min-width:230px;flex:0 1 auto}.reg-filtros input{flex:1;min-width:220px}
+.proy.reg{align-items:flex-start}
+.reg-cuando{width:150px;flex:none;display:flex;flex-direction:column}.reg-cuando b{font-size:14px;color:var(--ink);text-transform:capitalize}.reg-cuando small{color:var(--muted);font-size:13px}
+.reg .pn>small{display:block}.reg-t{margin:6px 0 0}
+.reg-det{margin-top:6px}.reg-det summary{cursor:pointer;font-weight:700;color:var(--royal);font-size:14px}.reg-det ul{margin:6px 0 0;padding-left:18px;font-size:14px}.reg-det li{margin:4px 0;overflow-wrap:anywhere}
+.reg-donde{color:var(--muted)}.reg-det del{color:#8A93AD}.reg-det ins{text-decoration:none;font-weight:700;color:var(--green-d)}
+pre.cred{background:var(--tint);border-radius:12px;padding:14px 16px;margin-top:12px;white-space:pre-wrap;font:600 14.5px/1.6 ui-monospace,Consolas,monospace;color:var(--navy);user-select:all}
+ul.reglas{padding-left:20px}ul.reglas li{margin:8px 0}
+.fila>.btn{flex:none;white-space:nowrap}
+
 @media (max-width:900px){
   .login{grid-template-columns:1fr}.login-art{min-height:240px}.login-art h2{font-size:26px}.login-art .alc{height:48px}
   .grid2{grid-template-columns:1fr}
@@ -210,4 +221,5 @@ select:disabled,input:disabled{background:#F1F3F9;color:#7C88A6}
   .dos,.tres,.dest{grid-template-columns:1fr}.resu{grid-template-columns:1fr}
   main#vista{padding:20px 14px 60px}.me-map{height:360px}.item-head .tipo{display:none}.pagehead h1{font-size:25px}
   .tabs-in .estado-g{display:none}
+  .reg-cuando{width:100%}.reg-filtros select{width:100%}
 }

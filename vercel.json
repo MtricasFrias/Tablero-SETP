@@ -1,7 +1,10 @@
 {
   "functions": {
-    "api/*.js": { "includeFiles": "data/seed.json" }
+    "api/*.js": { "includeFiles": "data/seed.json", "maxDuration": 60 }
   },
+  "crons": [
+    { "path": "/api/respaldo", "schedule": "0 12 * * 1" }
+  ],
   "headers": [
     {
       "source": "/((?!admin|api).*)",

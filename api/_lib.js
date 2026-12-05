@@ -1,7 +1,11 @@
 /* Librería común del servidor (Vercel Functions, Node 18+). Sin dependencias.
    Almacenamiento: Upstash Redis por REST (se conecta desde el panel de Vercel: Storage → Upstash → Connect Project).
-   Credenciales iniciales: variables de entorno ADMIN_USER y ADMIN_PASSWORD (nunca en el repositorio, que es público).
-   Después de cambiar la clave desde el panel se guarda solo su hash (PBKDF2) en Redis y la variable deja de usarse. */
+   Usuarios: lista en Redis (setp:users), cada clave guardada solo como hash PBKDF2. El primer ingreso con las variables de entorno
+   ADMIN_USER y ADMIN_PASSWORD (nunca en el repositorio, que es público) crea la lista con esa persona como administradora; desde ahí
+   las variables dejan de usarse y los demás usuarios se crean en el panel (pestaña Usuarios).
+   La clave anterior (setp:cred) no se borra: si se vuelve a la versión anterior del panel, sigue sirviendo.
+   Si ningún administrador puede entrar: borrar la llave setp:users en Upstash (Data Browser) y entrar con la clave anterior
+   (o, si también se borra setp:cred, con las variables); hay que volver a crear los demás usuarios (el registro de cambios se conserva). */
 'use strict';
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
@@ -71,9 +75,9 @@ async function secret() {
   if (!s) { await redis(['SET', 'setp:secret', crypto.randomBytes(32).toString('hex'), 'NX']); s = await redis(['GET', 'setp:secret']); }
   return (_secret = s);
 }
-async function sessionVersion() { return String((await redis(['GET', 'setp:sessv'])) || '0'); }
-async function signSession(user) {
-  const p = { u: user, exp: Date.now() + SESSION_HOURS * 3600e3, v: await sessionVersion(), n: crypto.randomBytes(6).toString('hex') };
+/* la sesión lleva el usuario y su versión (sv): cambiar o reasignar la clave sube sv y cierra sus otras sesiones; desactivar a alguien lo saca al instante */
+async function signSession(k, sv) {
+  const p = { u: k, sv, exp: Date.now() + SESSION_HOURS * 3600e3, n: crypto.randomBytes(6).toString('hex') };
   const b = b64u(JSON.stringify(p));
   return b + '.' + hmac(await secret(), b);
 }
@@ -83,8 +87,10 @@ async function readSession(req) {
     const [b, sig] = c.split('.'); if (!b || !sig) return null;
     if (!safeEqStr(sig, hmac(await secret(), b))) return null;
     const p = JSON.parse(Buffer.from(b, 'base64url').toString('utf8'));
-    if (!p || p.exp < Date.now() || p.v !== await sessionVersion()) return null;
-    return p;
+    if (!p || p.exp < Date.now()) return null;
+    const users = await getUsers(), r = users && users[p.u];
+    if (!r || r.activo === false || r.sv !== p.sv) return null;
+    return Object.assign({ k: p.u }, perfil(r));
   } catch (e) { return null; }
 }
 /* Las operaciones que modifican datos exigen cabecera propia (un sitio externo no puede enviarla) y, si hay Origin, que sea el mismo sitio */
@@ -93,33 +99,58 @@ function csrfOk(req) {
   const o = req.headers.origin; if (!o) return true;
   try { const h = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase(); return new URL(o).host.toLowerCase() === h; } catch (e) { return false; }
 }
-async function requireAdmin(req, res) {
+/* soloAdmin: crear usuarios, configurar el respaldo y cargar respaldos. Quien tiene una contraseña temporal debe cambiarla antes de seguir. */
+async function requireAdmin(req, res, soloAdmin) {
   if (!hasStorage()) { send(res, 503, { error: 'sin_almacenamiento', mensaje: 'Falta conectar el almacenamiento (Upstash Redis) en Vercel.' }); return null; }
   const s = await readSession(req);
   if (!s) { send(res, 401, { error: 'no_autenticado', mensaje: 'Tu sesión terminó. Ingresa de nuevo.' }); return null; }
   if (req.method !== 'GET' && !csrfOk(req)) { send(res, 403, { error: 'origen_invalido', mensaje: 'Solicitud no permitida.' }); return null; }
+  if (s.cambiar) { send(res, 403, { error: 'cambiar_clave', mensaje: 'Antes de seguir, crea tu propia contraseña.' }); return null; }
+  if (soloAdmin && s.rol !== 'admin') { send(res, 403, { error: 'solo_admin', mensaje: 'Solo un administrador puede hacer esto.' }); return null; }
   return s;
 }
 
-/* credenciales: Redis (clave cambiada desde el panel) o variables de entorno (inicial) */
+/* ---------------- usuarios ----------------
+   setp:users = { "<usuario en minúsculas>": { usuario, nombre, area, rol: 'admin'|'editor', activo, cambiar, sv, salt, hash, iter, creado, por, ultimo } } */
+const ROLES = ['admin', 'editor'];
+const userKey = u => String(u || '').trim().toLowerCase();
+const getUsers = () => getJSON('setp:users');
+const saveUsers = u => setJSON('setp:users', u);
+const perfil = r => ({ usuario: r.usuario, nombre: r.nombre, area: r.area || '', rol: r.rol, cambiar: !!r.cambiar });
+const firma = s => s.nombre + (s.area && s.area !== s.nombre ? ' · ' + s.area : '');   /* «Nombre · Área», para versiones y registro */
+const hashOf = async (pass, salt, iter) => (await pbkdf2(String(pass), Buffer.from(salt, 'hex'), iter, 32, 'sha256')).toString('hex');
+async function newHash(pass) { const salt = crypto.randomBytes(16).toString('hex'), iter = ITER(); return { salt, iter, hash: await hashOf(pass, salt, iter) }; }
+
+/* devuelve { k, ...usuario } si usuario y clave son correctos y está activo; si no, null */
 async function checkCredentials(user, pass) {
-  user = String(user || ''); pass = String(pass || '');
-  const st = await getJSON('setp:cred');
-  if (st) {
-    const h = (await pbkdf2(pass, Buffer.from(st.salt, 'hex'), st.iter, 32, 'sha256')).toString('hex');
-    const a = safeEqStr(user, st.user), b = safeEqStr(h, st.hash);
-    return a && b;
+  user = String(user || '').trim(); pass = String(pass || '');
+  const users = await getUsers(), k = userKey(user);
+  if (users) {
+    const r = users[k], h = await hashOf(pass, r ? r.salt : '00', r ? r.iter : ITER());   /* sin usuario igual se calcula: no delata cuáles existen */
+    return r && r.activo !== false && safeEqStr(h, r.hash) ? Object.assign({ k }, r) : null;
   }
-  const U = env('ADMIN_USER'), P = env('ADMIN_PASSWORD'); if (!U || !P) return false;
-  const a = safeEqStr(user, U), b = safeEqStr(pass, P);
-  return a && b;
+  /* primera vez: clave guardada por la versión anterior del panel (setp:cred) o variables de entorno */
+  const st = await getJSON('setp:cred'); let cred = null, original;
+  if (st) {
+    const a = safeEqStr(k, userKey(st.user)), b = safeEqStr(await hashOf(pass, st.salt, st.iter), st.hash);
+    if (a && b) { cred = { salt: st.salt, iter: st.iter, hash: st.hash }; original = st.user; }
+  } else {
+    const U = env('ADMIN_USER'), P = env('ADMIN_PASSWORD');
+    const a = !!U && safeEqStr(k, userKey(U)), b = !!P && safeEqStr(pass, P);
+    if (a && b) { cred = await newHash(pass); original = U; }
+  }
+  if (!cred) return null;
+  const r = Object.assign({ usuario: original, nombre: original, area: 'Dirección Operativa', rol: 'admin', activo: true, cambiar: false, sv: 1, creado: Date.now(), por: 'Instalación' }, cred);
+  await saveUsers({ [k]: r });
+  return Object.assign({ k }, r);
 }
-async function hasCredentials() { return !!(env('ADMIN_USER') && env('ADMIN_PASSWORD')) || !!(await getJSON('setp:cred')); }
-async function storeCredentials(user, pass) {
-  const salt = crypto.randomBytes(16), iter = ITER();
-  const hash = (await pbkdf2(pass, salt, iter, 32, 'sha256')).toString('hex');
-  await setJSON('setp:cred', { user, salt: salt.toString('hex'), hash, iter, ts: Date.now() });
-  await redis(['INCR', 'setp:sessv']);
+async function hasCredentials() { return !!(await getUsers()) || !!(env('ADMIN_USER') && env('ADMIN_PASSWORD')) || !!(await getJSON('setp:cred')); }
+/* nueva clave para k; temporal = la asignó un administrador y la persona debe cambiarla al entrar. Cierra sus sesiones abiertas. */
+async function setPassword(k, pass, temporal) {
+  const users = await getUsers(), r = users && users[k]; if (!r) return null;
+  Object.assign(r, await newHash(pass), { cambiar: !!temporal, sv: (r.sv || 0) + 1 });
+  await saveUsers(users);
+  return r;
 }
 const passwordOk = p => typeof p === 'string' && p.length >= 10 && p.length <= 100 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p);
 
@@ -134,4 +165,4 @@ async function loadSeed() {
 }
 
 module.exports = { env, hasStorage, redis, pipeline, getJSON, setJSON, send, query, readBody, clientIp, sleep, cookie, parseCookies, signSession, readSession, requireAdmin, csrfOk,
-  checkCredentials, hasCredentials, storeCredentials, passwordOk, failHit, failCount, failClear, loadSeed, SESSION_HOURS };
+  checkCredentials, hasCredentials, setPassword, newHash, passwordOk, getUsers, saveUsers, userKey, perfil, firma, ROLES, failHit, failCount, failClear, loadSeed, SESSION_HOURS };

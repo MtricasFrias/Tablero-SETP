@@ -71,13 +71,14 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
     <div><b>7.</b> Subir puntos y tramos al mapa</div>
     <div><b>8.</b> Fotos y derechos de autor</div>
     <div><b>9.</b> Publicar y volver atrás</div>
-    <div><b>10.</b> Seguridad y problemas frecuentes</div>
+    <div><b>10.</b> Usuarios, registro de cambios y respaldo</div>
+    <div><b>11.</b> Seguridad y problemas frecuentes</div>
     <div class="p">Parte 2 · Para quien consulta o presenta el tablero</div>
-    <div><b>11.</b> Cómo acceder</div>
-    <div><b>12.</b> La portada: paraderos, semáforos y vías</div>
-    <div><b>13.</b> Dentro de un proyecto</div>
-    <div><b>14.</b> En el celular, accesibilidad y privacidad</div>
-    <div><b>15.</b> Guion para una presentación de 10 minutos</div>
+    <div><b>12.</b> Cómo acceder</div>
+    <div><b>13.</b> La portada: paraderos, semáforos y vías</div>
+    <div><b>14.</b> Dentro de un proyecto</div>
+    <div><b>15.</b> En el celular, accesibilidad y privacidad</div>
+    <div><b>16.</b> Guion para una presentación de 10 minutos</div>
     <div class="p">Anexos</div>
     <div><b>A.</b> Archivos que acepta el mapa</div>
     <div><b>B.</b> Glosario</div>
@@ -125,19 +126,19 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
   <div class="dos">
     <div>
       <div class="paso"><span class="num">1</span><div>Abre la dirección del sitio y agrega <code>/admin/</code> al final.</div></div>
-      <div class="paso"><span class="num">2</span><div>Escribe el <b>usuario</b> y la <b>contraseña</b> que te entregó quien administra el proyecto en Vercel.</div></div>
+      <div class="paso"><span class="num">2</span><div>Escribe tu <b>usuario</b> y tu <b>contraseña</b>. Te los entrega un administrador del panel (capítulo 10).</div></div>
       <div class="paso"><span class="num">3</span><div>Marca las <b>dos casillas</b>, cada una por separado: Términos y Condiciones, y Política de Privacidad. Cada una tiene su enlace para leerla.</div></div>
       <div class="paso"><span class="num">4</span><div>Pulsa <b>Ingresar</b>.</div></div>
     </div>
     <figure><img src="capturas/a01-ingreso.jpg" alt=""><figcaption>Pantalla de ingreso.</figcaption></figure>
   </div>
-  <div class="caja cuidado"><b>Primer ingreso:</b> cambia la contraseña inicial. Arriba a la derecha, <b>«Cambiar contraseña»</b>: mínimo 10 caracteres con mayúscula, minúscula y número. Al cambiarla se cierran las demás sesiones.</div>
+  <div class="caja cuidado"><b>Primer ingreso:</b> con una contraseña temporal, el panel te pide crear la tuya antes de seguir: mínimo 10 caracteres con mayúscula, minúscula y número. Después la cambias cuando quieras arriba a la derecha, en <b>«Cambiar contraseña»</b>. Al cambiarla se cierran las demás sesiones.</div>
   <figure class="peq"><img src="capturas/a20-cambiar-clave.jpg" alt=""><figcaption>Ventana para cambiar la contraseña.</figcaption></figure>
   <ul>
     <li>La sesión dura <b>8 horas</b>. Si termina mientras trabajas, el panel te pide ingresar de nuevo y tus cambios no se pierden.</li>
     <li>Tras 8 intentos fallidos, el acceso se bloquea 15 minutos.</li>
     <li>Cuando termines, pulsa <b>«Salir»</b>, sobre todo en computadores compartidos.</li>
-    <li>Si olvidas la contraseña, quien administra Vercel puede definir una nueva (variables <code>ADMIN_USER</code> y <code>ADMIN_PASSWORD</code>).</li>
+    <li>Si olvidas la contraseña, un administrador te asigna una temporal (capítulo 10).</li>
   </ul>
 </section>
 
@@ -146,7 +147,7 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
   <h1><span class="n">3</span> La pantalla de inicio</h1>
   <figure><img src="capturas/a02-inicio.jpg" alt=""><figcaption>Inicio del panel: lo pendiente de hoy.</figcaption></figure>
   <ul class="leyenda">
-    <li><span class="mk">1</span><div><b>Pestañas.</b> Inicio · Proyectos · Agregar proyecto · Versiones · Ayuda. Siempre visibles, con la misma barra azul del sitio público.</div></li>
+    <li><span class="mk">1</span><div><b>Pestañas.</b> Inicio · Proyectos · Agregar proyecto · Gestiones · Versiones · Registro · Ayuda (los administradores ven también Usuarios). Siempre visibles, con la misma barra azul del sitio público.</div></li>
     <li><span class="mk">2</span><div><b>Estado y publicar.</b> Dice si tus cambios están guardados y si el público ya los ve. El botón dorado <b>«Publicar cambios»</b> está siempre a mano.</div></li>
     <li><span class="mk">3</span><div><b>Lo que sigue y Resumen.</b> Te dicen qué hay pendiente (cambios sin publicar, proyectos incompletos u ocultos) y el estado general del tablero.</div></li>
   </ul>
@@ -342,25 +343,72 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
     <li><b>Cargar en el borrador:</b> recupera una versión anterior; luego revisa y publica si todo está bien.</li>
     <li><b>Descargar respaldo (JSON):</b> copia de todo el contenido, para guardarla.</li>
     <li><b>Descartar cambios sin publicar:</b> el borrador vuelve a lo que ve el público.</li>
+    <li><b>Cargar un respaldo</b> (administradores): sube el <code>.json</code> de un respaldo descargado o recibido por correo. Queda en el borrador para revisarlo y publicar.</li>
+    <li><b>Respaldo semanal por correo:</b> capítulo 10.</li>
   </ul>
 </section>
 
 <!-- ============ 10 ============ -->
 <section class="cap">
-  <h1><span class="n">10</span> Seguridad y problemas frecuentes</h1>
+  <h1><span class="n">10</span> Usuarios, registro de cambios y respaldo</h1>
+  <p>Cada persona entra con <b>su propio usuario</b>: así el panel anota quién hizo cada cambio. Hay dos roles:</p>
+  <table>
+    <tr><th style="width:24%">Rol</th><th>Qué puede hacer</th></tr>
+    <tr><td><b>Editor</b></td><td>Editar, ocultar y publicar proyectos y gestiones.</td></tr>
+    <tr><td><b>Administrador</b></td><td>Lo mismo y, además, crear usuarios, quitarles el acceso, asignar contraseñas temporales, configurar el respaldo por correo y cargar respaldos. Conviene que haya al menos dos.</td></tr>
+  </table>
+  <h3>Crear un usuario (por ejemplo, para la Dirección de Planeación)</h3>
+  <div class="dos">
+    <div>
+      <div class="paso"><span class="num">1</span><div>Pestaña <b>«Usuarios»</b> → <b>«Crear usuario»</b>. Solo la ven los administradores.</div></div>
+      <div class="paso"><span class="num">2</span><div>Escribe el nombre de la persona, su área y el usuario con el que entrará (sin espacios ni tildes). Elige el rol.</div></div>
+      <div class="paso"><span class="num">3</span><div>El panel propone una <b>contraseña temporal</b>. Pulsa «Crear usuario».</div></div>
+      <div class="paso"><span class="num">4</span><div>Copia los datos y envíaselos a la persona por un medio privado. Al entrar, el panel le pide crear su propia contraseña.</div></div>
+    </div>
+    <figure><img src="capturas/a24-crear-usuario.jpg" alt=""><figcaption>Ventana para crear un usuario.</figcaption></figure>
+  </div>
+  <figure class="med"><img src="capturas/a25-datos-usuario.jpg" alt=""><figcaption>Datos para entregar: la contraseña temporal se muestra una sola vez.</figcaption></figure>
+  <figure><img src="capturas/a23-usuarios.jpg" alt=""><figcaption><span class="mk">1</span>Crear usuario · <span class="mk">2</span>rol y estado de cada persona · <span class="mk">3</span>editar o asignar una contraseña temporal.</figcaption></figure>
+  <ul>
+    <li><b>Olvidó su contraseña:</b> «Contraseña temporal» en su fila. Se cierran sus sesiones y, al entrar, crea una nueva.</li>
+    <li><b>Dejó el SETP:</b> «Editar» y desmarca «Puede ingresar». Lo que hizo sigue en el registro.</li>
+    <li>Nadie puede cambiar su propio rol ni quitarse el acceso: lo hace otro administrador.</li>
+  </ul>
+  <h3>Registro de cambios</h3>
+  <figure><img src="capturas/a26-registro.jpg" alt=""><figcaption><span class="mk">1</span>Filtrar por persona o buscar · <span class="mk">2</span>descargar en Excel · <span class="mk">3</span>cada dato con su valor anterior y el nuevo.</figcaption></figure>
+  <ul>
+    <li>Pestaña <b>«Registro»</b>, para todos. Se anota solo al guardar, publicar, ocultar o administrar usuarios, y <b>nadie lo puede editar</b>.</li>
+    <li>Lo que una persona cambia seguido queda en una sola entrada («Editó 5 datos»), con la hora de inicio y de fin.</li>
+    <li>«Descargar en Excel (CSV)» baja el registro completo.</li>
+  </ul>
+  <h3>Respaldo semanal por correo</h3>
+  <figure class="med"><img src="capturas/a27-respaldo-correo.jpg" alt=""><figcaption><span class="mk">1</span>Quién lo recibe · <span class="mk">2</span>envío automático cada lunes · <span class="mk">3</span>enviar una prueba.</figcaption></figure>
+  <ul>
+    <li>Está al final de <b>«Versiones»</b> (solo administradores). Cada lunes a las 7:00 a. m. llega una copia completa: lo publicado, el borrador, las versiones, los usuarios (sin contraseñas), el registro de cambios en Excel y las fotos.</li>
+    <li>Antes de activarlo, usa <b>«Enviar prueba»</b> con tu correo y revisa que llegue (mira también en spam).</li>
+    <li>Para recuperar un respaldo: «Versiones» → <b>«Cargar un respaldo»</b> → elige el <code>.json</code> del correo → revisa → «Publicar».</li>
+  </ul>
+  <div class="caja info">Si la tarjeta dice «Falta la cuenta que envía los correos», quien administra el proyecto en Vercel debe crear, una sola vez, las variables <code>SMTP_USER</code> y <code>SMTP_PASS</code>.</div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="cap">
+  <h1><span class="n">11</span> Seguridad y problemas frecuentes</h1>
   <h3>Buenas prácticas</h3>
   <ul>
     <li>La contraseña es personal: no la compartas ni la pegues en chats o correos.</li>
     <li>No subas datos personales de la ciudadanía (nombres, cédulas, teléfonos, rostros).</li>
     <li>Publica solo información verificada; ante la duda, <b>oculta</b> el proyecto.</li>
     <li>Cierra sesión en computadores compartidos.</li>
-    <li>El sistema registra qué usuario publicó cada cambio y cuándo.</li>
+    <li>El panel anota quién cambió qué y cuándo (pestaña «Registro»).</li>
   </ul>
   <h3>Si algo no sale bien</h3>
   <table>
     <tr><th style="width:34%">Qué pasa</th><th>Qué hacer</th></tr>
     <tr><td>«Alguien más guardó cambios»</td><td>Dos personas editaron a la vez. Pulsa «Recargar el panel» y repite tu cambio.</td></tr>
     <tr><td>«Tu sesión terminó»</td><td>Ingresa de nuevo; lo que escribiste sigue en pantalla y se guarda al volver.</td></tr>
+    <tr><td>Olvidé mi contraseña</td><td>Un administrador te asigna una temporal en «Usuarios».</td></tr>
+    <tr><td>Ningún administrador puede entrar</td><td>Quien administra Vercel borra la llave <code>setp:users</code> en Upstash (Data Browser) y entra con el usuario y la contraseña que había antes de crear usuarios; luego vuelve a crear los demás. El registro de cambios no se pierde.</td></tr>
     <tr><td>No me deja publicar</td><td>Lee el recuadro rojo «Antes de publicar corrige»: suele ser una foto sin permiso confirmado.</td></tr>
     <tr><td>Un archivo del mapa no se lee</td><td>Mira el mensaje: dice qué falta (columnas «lat» y «lon», formato no soportado…). Prueba con la plantilla o un archivo de ejemplo.</td></tr>
     <tr><td>Los puntos salen en otro lugar</td><td>Revisa que latitud y longitud no estén al revés y que el archivo sea de Ibagué; el panel avisa cuando quedan fuera.</td></tr>
@@ -373,9 +421,9 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
 
 <section class="parte"><h1>Parte 2</h1><p>Para quien consulta o presenta el tablero<br>(cómo acceder y cómo se ve todo)</p></section>
 
-<!-- ============ 11 ============ -->
+<!-- ============ 12 ============ -->
 <section class="cap">
-  <h1><span class="n">11</span> Cómo acceder</h1>
+  <h1><span class="n">12</span> Cómo acceder</h1>
   <div class="paso"><span class="num">1</span><div>Abre en el navegador la dirección del tablero: <b><code>https://tablero-setp.vercel.app</code></b> (o la que el SETP defina, por ejemplo un enlace desde <b>transmusical.gov.co</b>).</div></div>
   <div class="paso"><span class="num">2</span><div>No hay registro ni contraseña: <b>es público</b>. Funciona en computador, tableta y celular.</div></div>
   <div class="paso"><span class="num">3</span><div>La primera vez aparece un aviso de privacidad y cookies. Pulsa <b>«Entendido»</b>; puedes revisarlo luego en «Preferencias de cookies», al final de la página.</div></div>
@@ -384,9 +432,9 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
   <div class="caja info"><b>Para compartir un proyecto:</b> abre el proyecto y copia la dirección del navegador; termina en <code>#/p/nombre-del-proyecto</code> y lleva directo a esa página.</div>
 </section>
 
-<!-- ============ 12 ============ -->
+<!-- ============ 13 ============ -->
 <section class="cap">
-  <h1><span class="n">12</span> La portada: paraderos, semáforos y vías</h1>
+  <h1><span class="n">13</span> La portada: paraderos, semáforos y vías</h1>
   <figure><img src="capturas/p02-portada.jpg" alt=""><figcaption>Portada animada: una calle de Ibagué con los tres tipos de proyecto.</figcaption></figure>
   <ul>
     <li><b>Toca</b> el paradero, el semáforo o la vía: la cámara se acerca y se abre la lista de proyectos de ese tipo. Cada etiqueta indica cuántos proyectos hay.</li>
@@ -396,9 +444,9 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
   </ul>
 </section>
 
-<!-- ============ 13 ============ -->
+<!-- ============ 14 ============ -->
 <section class="cap">
-  <h1><span class="n">13</span> Dentro de un proyecto</h1>
+  <h1><span class="n">14</span> Dentro de un proyecto</h1>
   <figure><img src="capturas/p03-proyecto-inicio.jpg" alt=""><figcaption>Carátula del proyecto: estado, datos clave, valor y círculos de avance.</figcaption></figure>
   <ul class="leyenda">
     <li><span class="mk" style="background:#0A1F5C">•</span><div><b>Etiquetas</b> sobre el título: contrato, estado de la obra.</div></li>
@@ -423,9 +471,9 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
   <div class="caja info">Las cifras son informativas y se actualizan cuando el SETP publica una nueva versión; en caso de diferencia, prevalecen los documentos oficiales.</div>
 </section>
 
-<!-- ============ 14 ============ -->
+<!-- ============ 15 ============ -->
 <section class="cap">
-  <h1><span class="n">14</span> En el celular, accesibilidad y privacidad</h1>
+  <h1><span class="n">15</span> En el celular, accesibilidad y privacidad</h1>
   <div class="dos">
     <div>
       <h3>En el celular</h3>
@@ -449,13 +497,13 @@ code{background:#eef2fb;padding:0 1.2mm;border-radius:1mm;font-size:.92em}
   <figure><img src="capturas/p07-pie-legal.jpg" alt=""><figcaption>Pie de página con los enlaces legales y «Preferencias de cookies».</figcaption></figure>
 </section>
 
-<!-- ============ 15 ============ -->
+<!-- ============ 16 ============ -->
 <section class="cap">
-  <h1><span class="n">15</span> Guion para una presentación de 10 minutos</h1>
+  <h1><span class="n">16</span> Guion para una presentación de 10 minutos</h1>
   <p>Una propuesta para explicar el tablero a directivos, concejales o la comunidad.</p>
   <table>
     <tr><th style="width:12%">Minutos</th><th style="width:26%">Qué mostrar</th><th>Qué decir</th></tr>
-    <tr><td>0–1</td><td>Portada (capítulo 12)</td><td>«Este es el tablero público de seguimiento de los proyectos del SETP. Cualquier persona lo consulta sin registrarse.»</td></tr>
+    <tr><td>0–1</td><td>Portada (capítulo 13)</td><td>«Este es el tablero público de seguimiento de los proyectos del SETP. Cualquier persona lo consulta sin registrarse.»</td></tr>
     <tr><td>1–2</td><td>Tocar un tipo (vías, semáforos o paraderos)</td><td>«Los proyectos se agrupan en tres tipos y cada uno tiene su página.»</td></tr>
     <tr><td>2–4</td><td>Carátula de un proyecto</td><td>Explicar etiquetas, datos clave y los tres círculos de avance (EyD, Físico, Financiero).</td></tr>
     <tr><td>4–6</td><td>Mapa del proyecto</td><td>Mostrar tramos o puntos; tocar uno; apagar y prender capas.</td></tr>
